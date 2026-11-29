@@ -173,6 +173,9 @@
   const autopayEnabled = document.querySelector('#autopay-enabled');
   const autopayDay = document.querySelector('#autopay-day');
   const autopayCard = document.querySelector('#autopay-card');
+  const templateDialog = document.querySelector('#delete-template-dialog');
+  const templateButtons = new Map();
+  let deletingTemplate = null;
 
   function validMonth(value) {
     return typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
@@ -217,10 +220,33 @@
       const templates = readAutopayState().templates;
       const list = document.querySelector('#autopay-list');
       list.replaceChildren();
+      templateButtons.clear();
       for (const template of templates) {
         const row = element('li', '');
         row.append(element('p', 'autopay-title', template.comment || template.category),
           element('p', 'autopay-details', `${formatCents(BigInt(template.cents))} · ${template.category}\nКаждый месяц, день ${template.day}\n${template.cardLabel}${template.active ? '' : '\nНа паузе'}`));
+        const actions = element('div', 'autopay-actions');
+        const toggle = element('button', 'secondary-button', template.active ? 'На паузу' : 'Возобновить');
+        const remove = element('button', 'secondary-button delete-button', 'Удалить');
+        toggle.type = remove.type = 'button';
+        const name = template.comment || template.category;
+        toggle.setAttribute('aria-label', `${template.active ? 'На паузу' : 'Возобновить'}: ${name}`);
+        remove.setAttribute('aria-label', `Удалить шаблон: ${name}`);
+        toggle.addEventListener('click', () => {
+          if (!changeTemplate(template, false, message)) return;
+          document.querySelector('#autopay-status').textContent = template.active ? 'Шаблон на паузе' : 'Автосписание возобновлено';
+          templateButtons.get(template.id)?.toggle.focus();
+        });
+        remove.addEventListener('click', () => {
+          deletingTemplate = JSON.parse(JSON.stringify(template));
+          document.querySelector('#delete-template-details').textContent = `${name} · ${formatCents(BigInt(template.cents))} · ${template.cardLabel}`;
+          document.querySelector('#delete-template-error').textContent = '';
+          document.querySelector('#autopay-status').textContent = '';
+          templateDialog.showModal();
+        });
+        templateButtons.set(template.id, { toggle, remove });
+        actions.append(toggle, remove);
+        row.append(actions);
         list.append(row);
       }
       document.querySelector('#autopay-empty').hidden = templates.length > 0;
@@ -229,6 +255,48 @@
       message.textContent = 'Не удалось прочитать шаблоны. Прежние данные не перезаписаны.';
     }
   }
+
+  function changeTemplate(snapshot, remove, messageNode) {
+    messageNode.textContent = '';
+    document.querySelector('#autopay-status').textContent = '';
+    try {
+      const state = readAutopayState();
+      const latest = state.templates.find(template => template.id === snapshot.id);
+      if (!latest || JSON.stringify(latest) !== JSON.stringify(snapshot)) {
+        renderAutopay();
+        messageNode.textContent = 'Шаблон изменён или удалён в другой вкладке. Отмените действие и выберите его заново.';
+        return false;
+      }
+      const records = readExpenses();
+      const templates = remove ? state.templates.filter(template => template.id !== snapshot.id)
+        : state.templates.map(template => template.id === snapshot.id ? { ...template, active: !template.active } : template);
+      if (!persist(records, messageNode, templates)) {
+        messageNode.textContent = 'Не удалось сохранить шаблон. Проверьте доступность и свободное место в хранилище браузера.';
+        return false;
+      }
+      render();
+      if (editing?.templateId === snapshot.id) {
+        error.textContent = 'Шаблон изменён. Нажмите «Отмена» и откройте трату заново.';
+      }
+      return true;
+    } catch {
+      messageNode.textContent = 'Не удалось прочитать сохранённые данные. Прежние данные не перезаписаны.';
+      return false;
+    }
+  }
+
+  document.querySelector('#cancel-delete-template').addEventListener('click', () => templateDialog.close());
+  templateDialog.addEventListener('close', () => {
+    const opener = templateButtons.get(deletingTemplate?.id)?.remove;
+    deletingTemplate = null;
+    if (opener) opener.focus();
+    else document.querySelector('#autopay-heading').focus();
+  });
+  document.querySelector('#confirm-delete-template').addEventListener('click', () => {
+    if (!deletingTemplate || !changeTemplate(deletingTemplate, true, document.querySelector('#delete-template-error'))) return;
+    document.querySelector('#autopay-status').textContent = 'Шаблон удалён. Траты сохранены в истории.';
+    templateDialog.close();
+  });
 
   autopayEnabled.addEventListener('change', () => { updateAutopayFields(); clearAutopayErrors(); });
   updateAutopayFields();

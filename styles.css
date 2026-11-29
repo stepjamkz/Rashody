@@ -12,6 +12,8 @@
 .autopay-list li{border-top:1px solid #e2d9c8;padding:14px 0;overflow-wrap:anywhere;white-space:pre-wrap}
 .autopay-title{font-size:14px;font-weight:700;line-height:1.6;margin:0}
 .autopay-details{font-size:12px;line-height:1.7;color:#5d625b;margin:6px 0 0}
+.autopay-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#autopay-heading:focus-visible{outline:3px solid #1b4332;outline-offset:3px}
 .autopay-settings input[aria-invalid="true"],.autopay-settings select[aria-invalid="true"]{border-color:#b54343}
 .cards-card .form-error:empty,.cards-card .action-status:empty{margin:0}
 .cards-card input[aria-invalid="true"]{border-color:#b54343}

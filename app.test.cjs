@@ -12,7 +12,7 @@ function setup(saved = [], clock = Date, extraStorage = {}) {
     replaceChildren(...nodes) { this.children = nodes; }
     setAttribute(key, value) { this.attributes[key] = value; }
     addEventListener(name, callback) { this.listeners[name] = callback; }
-    focus() {}
+    focus() { this.focused = true; }
     showModal() { this.open = true; }
     close() { this.open = false; this.listeners.close?.(); }
   }
@@ -552,4 +552,129 @@ test('template edits reject stale settings from another tab and preserve unrelat
   assert.equal(app.state().templates.length, 2);
   assert.equal(app.state().templates[0].cents, 30000);
   assert.equal(app.state().templates[1].cents, 10000);
+});
+
+function templateAction(app, action, index = 0) {
+  app.get('#autopay-list').children[index].children[2].children[action].listeners.click();
+}
+
+test('template pause and resume persist without changing expenses, totals or accounted months', () => {
+  const app = setup([], Date, cardStorage);
+  app.autopay(15); app.submit('5000');
+  const records = app.read();
+  const months = app.state().templates[0].accountedMonths;
+  templateAction(app, 0);
+  assert.equal(app.state().templates[0].active, false);
+  assert.match(app.get('#autopay-list').children[0].children[1].textContent, /На паузе/);
+  assert.equal(app.get('#autopay-list').children[0].children[2].children[0].textContent, 'Возобновить');
+  assert.equal(app.get('#autopay-list').children[0].children[2].children[0].focused, true);
+  assert.deepEqual(app.read(), records);
+  assert.deepEqual(app.state().templates[0].accountedMonths, months);
+  const restored = setup(app.read(), Date, app.storage());
+  assert.equal(restored.state().templates[0].active, false);
+  templateAction(restored, 0);
+  assert.equal(restored.state().templates[0].active, true);
+  assert.equal(restored.get('#autopay-list').children[0].children[2].children[0].textContent, 'На паузу');
+  assert.deepEqual(restored.read(), records);
+  assert.equal(restored.get('#month-total').textContent.replace(/\s/g, ' '), '5 000 ₸');
+  assert.equal(setup(restored.read(), Date, restored.storage()).state().templates[0].active, true);
+});
+
+test('editor switch pauses and resumes the same template and cancellation preserves its state', () => {
+  const app = setup([], Date, cardStorage);
+  app.autopay(15); app.submit('5000');
+  const id = app.state().templates[0].id;
+  app.edit(); app.get('#autopay-enabled').checked = false;
+  app.get('#autopay-enabled').listeners.change();
+  app.click('#cancel-edit');
+  assert.equal(app.state().templates[0].active, true);
+  app.edit(); app.get('#autopay-enabled').checked = false; app.submit('5000');
+  const restored = setup(app.read(), Date, app.storage());
+  assert.equal(restored.state().templates[0].active, false);
+  restored.edit();
+  assert.equal(restored.get('#autopay-enabled').checked, false);
+  restored.get('#autopay-enabled').checked = true;
+  restored.get('#autopay-enabled').listeners.change();
+  assert.equal(restored.get('#autopay-day').value, '15');
+  assert.equal(restored.get('#autopay-card').value, 'card-1');
+  restored.submit('5000');
+  assert.equal(restored.state().templates.length, 1);
+  assert.equal(restored.state().templates[0].id, id);
+  assert.equal(restored.state().templates[0].active, true);
+  assert.equal(restored.read().length, 1);
+});
+
+test('template deletion requires confirmation, cancellation keeps data, confirmation preserves history', () => {
+  const app = setup([], Date, cardStorage);
+  app.autopay(15); app.submit('5000', undefined, 'Дом', '<b>Интернет</b>');
+  const records = app.read(); const state = app.state();
+  templateAction(app, 1);
+  assert.equal(app.get('#delete-template-dialog').open, true);
+  assert.match(app.get('#delete-template-details').textContent, /<b>Интернет<\/b>/);
+  assert.deepEqual(app.state(), state);
+  app.click('#cancel-delete-template');
+  assert.equal(app.get('#delete-template-dialog').open, false);
+  assert.deepEqual(app.state(), state);
+  assert.equal(app.get('#autopay-list').children[0].children[2].children[1].focused, true);
+  templateAction(app, 1); app.get('#delete-template-dialog').close();
+  assert.deepEqual(app.state(), state);
+  templateAction(app, 0); // A paused template can also be deleted.
+  templateAction(app, 1); app.click('#confirm-delete-template');
+  assert.equal(app.get('#delete-template-dialog').open, false);
+  assert.equal(app.get('#autopay-heading').focused, true);
+  assert.equal(app.state().templates.length, 0);
+  assert.deepEqual(app.read(), records);
+  assert.equal(app.get('#autopay-empty').hidden, false);
+  const restored = setup(app.read(), Date, app.storage());
+  assert.equal(restored.state().templates.length, 0);
+  assert.deepEqual(restored.read(), records);
+  assert.equal(restored.get('#month-total').textContent.replace(/\s/g, ' '), '5 000 ₸');
+  restored.edit();
+  assert.equal(restored.get('#autopay-enabled').checked, false);
+});
+
+test('template actions fail safely when storage is unavailable and stale confirmations cannot delete changes', () => {
+  const app = setup([], Date, cardStorage);
+  app.autopay(15); app.submit('5000');
+  const records = app.read(); const state = app.state();
+  app.failKey('rashody.autopay.v1');
+  templateAction(app, 0);
+  assert.deepEqual(app.state(), state);
+  assert.match(app.get('#autopay-error').textContent, /Не удалось сохранить шаблон/);
+  templateAction(app, 1); app.click('#confirm-delete-template');
+  assert.equal(app.get('#delete-template-dialog').open, true);
+  assert.match(app.get('#delete-template-error').textContent, /Не удалось сохранить шаблон/);
+  assert.deepEqual(app.state(), state);
+  assert.deepEqual(app.read(), records);
+  app.failKey(null); app.click('#confirm-delete-template');
+  assert.equal(app.state().templates.length, 0);
+  const other = setup([], Date, cardStorage);
+  other.autopay(15); other.submit('100'); templateAction(other, 1);
+  const changed = other.state(); changed.templates[0].day = 20;
+  other.storageEvent(changed, 'rashody.autopay.v1');
+  other.click('#confirm-delete-template');
+  assert.equal(other.state().templates[0].day, 20);
+  assert.equal(other.get('#delete-template-dialog').open, true);
+  assert.match(other.get('#delete-template-error').textContent, /другой вкладке/);
+});
+
+test('template actions preserve newer expenses and unrelated templates and block stale editor saves', () => {
+  const app = setup([], Date, cardStorage);
+  app.autopay(15); app.submit('100'); app.edit();
+  const newer = app.state(); newer.templates.push({ ...newer.templates[0], id: 'unrelated' });
+  app.storageEvent(newer, 'rashody.autopay.v1');
+  const external = { ...app.read()[0], id: 'external-expense', cents: 20000 };
+  app.external([...app.read(), external]);
+  templateAction(app, 0);
+  assert.equal(app.state().templates[0].active, false);
+  assert.equal(app.state().templates[1].active, true);
+  assert.equal(app.read().length, 2);
+  app.submit('999');
+  assert.match(app.get('#form-error').textContent, /Шаблон изменён/);
+  assert.equal(app.read()[0].cents, 10000);
+  app.click('#cancel-edit');
+  templateAction(app, 1); app.click('#confirm-delete-template');
+  assert.equal(app.state().templates.length, 1);
+  assert.equal(app.state().templates[0].id, 'unrelated');
+  assert.equal(app.read().length, 2);
 });

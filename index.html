@@ -76,10 +76,11 @@
       </section>
 
       <section class="form-card" aria-labelledby="autopay-heading">
-        <h2 id="autopay-heading">Регулярные автосписания</h2>
+        <h2 id="autopay-heading" tabindex="-1">Регулярные автосписания</h2>
         <p id="autopay-error" class="form-error" role="alert"></p>
         <ul id="autopay-list" class="autopay-list"></ul>
         <p id="autopay-empty" class="cards-note">Регулярных автосписаний пока нет</p>
+        <p id="autopay-status" class="action-status" role="status"></p>
       </section>
 
       <section class="category-card" aria-labelledby="category-heading">
@@ -111,6 +112,13 @@
       <p id="delete-warning">Удаление нельзя отменить.</p>
       <p id="delete-error" class="form-error" role="alert"></p>
       <div class="dialog-actions"><button id="cancel-delete" class="secondary-button" type="button" autofocus>Отмена</button><button id="confirm-delete" class="delete-button" type="button">Удалить</button></div>
+    </dialog>
+    <dialog id="delete-template-dialog" aria-labelledby="delete-template-title" aria-describedby="delete-template-details delete-template-warning">
+      <h2 id="delete-template-title">Удалить шаблон?</h2>
+      <p id="delete-template-details"></p>
+      <p id="delete-template-warning">Будущие автосписания прекратятся. Уже созданные траты останутся в истории. Удаление шаблона нельзя отменить.</p>
+      <p id="delete-template-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button id="cancel-delete-template" class="secondary-button" type="button" autofocus>Отмена</button><button id="confirm-delete-template" class="delete-button" type="button">Удалить</button></div>
     </dialog>
   </body>
 </html>
