@@ -14,6 +14,7 @@
   let storageReadable = true;
   let periodDays = 0;
   let editing = null;
+  let editingTemplate = null;
   let deleting = null;
   let deleteOpener = null;
   const deleteDialog = document.querySelector('#delete-dialog');
@@ -21,7 +22,11 @@
   // Legacy records get distinct identities without changing their amounts or timestamps.
   // Identities are persisted with the next successful user change.
   function readExpenses() {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const saved = readAutopayState().pendingExpenses ?? JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return expenseRecords(saved);
+  }
+
+  function expenseRecords(saved) {
     if (!Array.isArray(saved) || !saved.every(validExpense)) throw new Error('Invalid saved data');
     const records = saved.map((item, index) => ({ ...item, id: item.id || `legacy:${index}:${JSON.stringify(item)}` }));
     if (records.some(item => typeof item.id !== 'string') || new Set(records.map(item => item.id)).size !== records.length) throw new Error('Invalid identities');
@@ -29,12 +34,18 @@
   }
 
   function sameRecord(a, b) {
-    return a && b && ['id', 'cents', 'category', 'date', 'comment', 'createdAt'].every(key => a[key] === b[key]);
+    return a && b && ['id', 'cents', 'category', 'date', 'comment', 'createdAt', 'templateId', 'cardId', 'cardLabel', 'autopayMonth'].every(key => a[key] === b[key]);
   }
 
   function resetEditor() {
     editing = null;
+    editingTemplate = null;
     form.reset();
+    autopayEnabled.checked = false;
+    autopayDay.value = '';
+    autopayCard.value = '';
+    updateAutopayFields();
+    clearAutopayErrors();
     dateInput.value = localDate();
     document.querySelector('#form-heading').textContent = 'Добавить трату';
     document.querySelector('#submit-expense').textContent = 'Добавить трату';
@@ -48,7 +59,21 @@
       amountInput.focus();
       return;
     }
+    let template;
+    try {
+      template = readAutopayState().templates.find(template => template.id === item.templateId);
+    } catch {
+      error.textContent = 'Не удалось прочитать шаблоны. Прежние данные не перезаписаны.';
+      return;
+    }
     editing = { ...item };
+    editingTemplate = template ? JSON.stringify(template) : null;
+    autopayEnabled.checked = Boolean(template?.active);
+    autopayDay.value = template ? String(template.day) : '';
+    refreshCards();
+    autopayCard.value = template?.cardId || '';
+    updateAutopayFields();
+    clearAutopayErrors();
     amountInput.value = `${Math.floor(item.cents / 100)},${String(item.cents % 100).padStart(2, '0')}`;
     form.elements.category.value = item.category;
     dateInput.value = item.date;
@@ -60,9 +85,21 @@
     amountInput.focus();
   }
 
-  function persist(updated, messageNode) {
+  function persist(updated, messageNode, templates = null) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      const state = readAutopayState();
+      if (templates !== null || state.pendingExpenses) {
+        const nextTemplates = templates ?? state.templates;
+        // A single durable write commits both parts. If mirroring fails, reads
+        // use this snapshot until a later save can finish the mirror safely.
+        localStorage.setItem(AUTOPAY_KEY, JSON.stringify({ templates: nextTemplates, pendingExpenses: updated }));
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+          localStorage.setItem(AUTOPAY_KEY, JSON.stringify({ templates: nextTemplates }));
+        } catch { /* The committed snapshot remains authoritative. */ }
+      } else {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      }
       expenses = updated;
       storageReadable = true;
       return true;
@@ -132,6 +169,69 @@
   const cardDigits = document.querySelector('#card-last-four');
   const cardsError = document.querySelector('#cards-error');
   const cardsStatus = document.querySelector('#cards-status');
+  const AUTOPAY_KEY = 'rashody.autopay.v1';
+  const autopayEnabled = document.querySelector('#autopay-enabled');
+  const autopayDay = document.querySelector('#autopay-day');
+  const autopayCard = document.querySelector('#autopay-card');
+
+  function validMonth(value) {
+    return typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+  }
+
+  function readAutopayState() {
+    const raw = localStorage.getItem(AUTOPAY_KEY);
+    if (raw === null) return { templates: [] };
+    const state = JSON.parse(raw);
+    if (!state || !Array.isArray(state.templates) || !state.templates.every(template =>
+      template && typeof template.id === 'string' && template.id.length > 0 &&
+      Number.isSafeInteger(template.cents) && template.cents > 0 && template.cents % 100 === 0 &&
+      Object.hasOwn(categories, template.category) && typeof template.comment === 'string' && template.comment.length <= 250 &&
+      Number.isInteger(template.day) && template.day >= 1 && template.day <= 31 &&
+      typeof template.cardId === 'string' && template.cardId.length > 0 && typeof template.cardLabel === 'string' &&
+      typeof template.active === 'boolean' && validMonth(template.startMonth) &&
+      Array.isArray(template.accountedMonths) && template.accountedMonths.every(validMonth)) ||
+      new Set(state.templates.map(template => template.id)).size !== state.templates.length) {
+      throw new Error('Invalid saved templates');
+    }
+    if (state.pendingExpenses !== undefined) expenseRecords(state.pendingExpenses);
+    return state;
+  }
+
+  function updateAutopayFields() {
+    const enabled = Boolean(autopayEnabled.checked);
+    document.querySelector('#autopay-fields').hidden = !enabled;
+    autopayDay.disabled = autopayCard.disabled = !enabled;
+    autopayDay.required = autopayCard.required = enabled;
+  }
+
+  function clearAutopayErrors() {
+    for (const [input, selector] of [[autopayDay, '#autopay-day-error'], [autopayCard, '#autopay-card-error']]) {
+      input.setAttribute('aria-invalid', 'false');
+      document.querySelector(selector).textContent = '';
+    }
+  }
+
+  function renderAutopay() {
+    const message = document.querySelector('#autopay-error');
+    try {
+      const templates = readAutopayState().templates;
+      const list = document.querySelector('#autopay-list');
+      list.replaceChildren();
+      for (const template of templates) {
+        const row = element('li', '');
+        row.append(element('p', 'autopay-title', template.comment || template.category),
+          element('p', 'autopay-details', `${formatCents(BigInt(template.cents))} · ${template.category}\nКаждый месяц, день ${template.day}\n${template.cardLabel}${template.active ? '' : '\nНа паузе'}`));
+        list.append(row);
+      }
+      document.querySelector('#autopay-empty').hidden = templates.length > 0;
+      message.textContent = '';
+    } catch {
+      message.textContent = 'Не удалось прочитать шаблоны. Прежние данные не перезаписаны.';
+    }
+  }
+
+  autopayEnabled.addEventListener('change', () => { updateAutopayFields(); clearAutopayErrors(); });
+  updateAutopayFields();
 
   function readCards() {
     const saved = JSON.parse(localStorage.getItem(CARDS_KEY) || '[]');
@@ -150,6 +250,17 @@
     list.replaceChildren();
     for (const card of cards) list.append(element('li', '', `${card.name} •• ${card.lastFour}`));
     document.querySelector('#cards-empty').hidden = cards.length > 0;
+    const selected = autopayCard.value;
+    const placeholder = element('option', '', 'Выберите карту');
+    placeholder.value = '';
+    autopayCard.replaceChildren(placeholder);
+    for (const card of cards) {
+      const option = element('option', '', `${card.name} •• ${card.lastFour}`);
+      option.value = card.id;
+      autopayCard.append(option);
+    }
+    autopayCard.value = cards.some(card => card.id === selected) ? selected : '';
+    document.querySelector('#autopay-card-hint').textContent = cards.length ? '' : 'Сначала сохраните карту в блоке «Карты».';
   }
 
   function refreshCards() {
@@ -247,6 +358,7 @@
   }
 
   function render() {
+    renderAutopay();
     const currentMonth = localDate().slice(0, 7);
     const monthly = expenses.filter(item => item.date.startsWith(currentMonth));
     const total = monthly.reduce((sum, item) => sum + BigInt(item.cents), 0n);
@@ -284,6 +396,7 @@
       const info = element('div', 'expense-info');
       info.append(element('div', 'expense-category', item.category));
       if (item.comment) info.append(element('div', 'expense-comment', item.comment));
+      if (item.cardLabel) info.append(element('div', 'expense-comment', item.cardLabel));
       const meta = element('div', 'expense-meta');
       const date = element('time', 'expense-date', dateFormatter.format(new Date(`${item.date}T12:00:00`)));
       date.dateTime = item.date;
@@ -314,15 +427,21 @@
   form.addEventListener('submit', event => {
     event.preventDefault();
     error.textContent = '';
+    clearAutopayErrors();
     if (!storageReadable) {
       error.textContent = 'Не удалось прочитать сохранённые траты. Проверьте хранилище и обновите страницу: прежние данные не перезаписаны.';
       return;
     }
-    const raw = amountInput.value.trim().replace(',', '.');
+    const raw = amountInput.value.trim().replace(/[ \u00a0\u202f]/g, '').replace(',', '.');
     const [whole, fraction = ''] = raw.split('.');
     const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
     if (!/^\d+(\.\d{1,2})?$/.test(raw) || !Number.isSafeInteger(cents) || cents <= 0 || cents > 999999999999) {
       error.textContent = 'Введите сумму от 0,01 до 9 999 999 999,99, не более двух знаков после запятой.';
+      amountInput.focus();
+      return;
+    }
+    if (autopayEnabled.checked && cents % 100 !== 0) {
+      error.textContent = 'Для автосписания введите сумму в целых тенге.';
       amountInput.focus();
       return;
     }
@@ -340,8 +459,52 @@
     if (!latest) return;
     const wasEditing = Boolean(editing);
     if (!wasEditing) expense.id = globalThis.crypto?.randomUUID?.() || `new:${Date.now()}:${Math.random()}`;
+    let templates = null;
+    try {
+      const savedTemplates = readAutopayState().templates;
+      const template = savedTemplates.find(template => template.id === expense.templateId);
+      if (wasEditing && (template ? JSON.stringify(template) : null) !== editingTemplate) {
+        error.textContent = 'Шаблон изменён в другой вкладке. Нажмите «Отмена» и откройте трату заново.';
+        return;
+      }
+      if (autopayEnabled.checked) {
+        const day = Number(autopayDay.value);
+        const dayValid = /^[0-9]{1,2}$/.test(autopayDay.value) && day >= 1 && day <= 31;
+        let cards;
+        try { cards = readCards(); } catch {
+          error.textContent = 'Не удалось прочитать карты. Проверьте хранилище браузера.';
+          return;
+        }
+        const card = cards.find(card => card.id === autopayCard.value);
+        document.querySelector('#autopay-day-error').textContent = dayValid ? '' : 'Введите целый день от 1 до 31.';
+        document.querySelector('#autopay-card-error').textContent = card ? '' : 'Выберите сохранённую карту.';
+        autopayDay.setAttribute('aria-invalid', String(!dayValid));
+        autopayCard.setAttribute('aria-invalid', String(!card));
+        if (!dayValid || !card) {
+          (dayValid ? autopayCard : autopayDay).focus();
+          return;
+        }
+        const month = expense.date.slice(0, 7);
+        const currentMonth = localDate().slice(0, 7);
+        const startMonth = template?.startMonth || (month > currentMonth ? month : currentMonth);
+        const id = template?.id || globalThis.crypto?.randomUUID?.() || `template:${Date.now()}:${Math.random()}`;
+        const next = { id, cents, category: expense.category, comment: expense.comment, day, cardId: card.id,
+          cardLabel: `${card.name} •• ${card.lastFour}`, active: true, startMonth,
+          accountedMonths: template ? [...template.accountedMonths] : (month === startMonth ? [month] : []) };
+        expense.templateId = id;
+        expense.cardId = card.id;
+        expense.cardLabel = next.cardLabel;
+        if (!template && month === startMonth) expense.autopayMonth = month;
+        templates = template ? savedTemplates.map(item => item.id === id ? next : item) : [...savedTemplates, next];
+      } else if (template) {
+        templates = savedTemplates.map(item => item.id === template.id ? { ...item, active: false } : item);
+      }
+    } catch {
+      error.textContent = 'Не удалось прочитать шаблоны. Прежние данные не перезаписаны.';
+      return;
+    }
     const updated = wasEditing ? latest.map(item => item.id === editing.id ? expense : item) : [expense, ...latest];
-    if (!persist(updated, error)) return;
+    if (!persist(updated, error, templates)) return;
     resetEditor();
     render();
     document.querySelector('#status').textContent = wasEditing ? 'Трата изменена' : `Трата добавлена: ${money.format(cents / 100)} ₸, ${expense.category}.`;
@@ -381,7 +544,7 @@
   });
 
   window.addEventListener('storage', event => {
-    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    if (event.key !== STORAGE_KEY && event.key !== AUTOPAY_KEY && event.key !== null) return;
     try {
       const updated = readExpenses();
       expenses = updated;

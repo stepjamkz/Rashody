@@ -21,7 +21,7 @@
 
       <section class="form-card" aria-labelledby="form-heading">
         <div class="section-heading"><span class="section-icon" aria-hidden="true">+</span><h2 id="form-heading">Добавить трату</h2></div>
-        <form id="expense-form">
+        <form id="expense-form" novalidate>
           <div class="form-grid">
             <div class="field"><label for="amount">Сумма <span class="required">*</span></label><div class="amount-wrap"><input id="amount" name="amount" type="text" inputmode="decimal" placeholder="0,00" maxlength="16" required autocomplete="off" aria-describedby="form-error" /><span>₸</span></div></div>
             <div class="field"><label for="category">Категория <span class="required">*</span></label><select id="category" name="category" required><option value="Еда">Еда</option><option value="Транспорт">Транспорт</option><option value="Дом">Дом</option><option value="Другое">Другое</option></select></div>
@@ -38,6 +38,13 @@
               <p id="period-hint" class="period-hint" role="status">Все траты. Итог сверху — за текущий месяц.</p>
             </div>
             <div class="field comment-field"><label for="comment">Комментарий <span class="optional">необязательно</span></label><input id="comment" name="comment" type="text" placeholder="Например, кофе по дороге на работу" maxlength="250" /></div>
+            <div class="autopay-settings">
+              <label class="autopay-toggle" for="autopay-enabled"><input id="autopay-enabled" type="checkbox" aria-controls="autopay-fields" />Автосписание каждый месяц</label>
+              <div id="autopay-fields" class="cards-grid" hidden>
+                <div class="field"><label for="autopay-day">День списания</label><input id="autopay-day" type="text" inputmode="numeric" placeholder="От 1 до 31" disabled aria-describedby="autopay-day-error" /><p id="autopay-day-error" class="form-error" aria-live="polite"></p></div>
+                <div class="field"><label for="autopay-card">Карта</label><select id="autopay-card" disabled aria-describedby="autopay-card-hint autopay-card-error"><option value="">Выберите карту</option></select><p id="autopay-card-hint" class="period-hint"></p><p id="autopay-card-error" class="form-error" aria-live="polite"></p></div>
+              </div>
+            </div>
           </div>
           <p id="form-error" class="form-error" role="alert"></p>
           <div class="form-footer"><span class="storage-note"><span aria-hidden="true">◈</span> Данные сохраняются в этом браузере</span><div class="form-actions"><button id="cancel-edit" class="secondary-button" type="button" hidden>Отмена</button><button id="submit-expense" type="submit">Добавить трату</button></div></div>
@@ -66,6 +73,13 @@
         </form>
         <ul id="cards-list" class="cards-list" aria-label="Сохранённые карты"></ul>
         <p id="cards-empty" class="cards-note">Сохранённых карт пока нет</p>
+      </section>
+
+      <section class="form-card" aria-labelledby="autopay-heading">
+        <h2 id="autopay-heading">Регулярные автосписания</h2>
+        <p id="autopay-error" class="form-error" role="alert"></p>
+        <ul id="autopay-list" class="autopay-list"></ul>
+        <p id="autopay-empty" class="cards-note">Регулярных автосписаний пока нет</p>
       </section>
 
       <section class="category-card" aria-labelledby="category-heading">

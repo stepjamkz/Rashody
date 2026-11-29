@@ -5,6 +5,14 @@
 .cards-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .cards-list{list-style:none;padding:0;margin:18px 0 0}
 .cards-list li{padding:14px 0;border-top:1px solid #e2d9c8;font-size:14px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+.autopay-settings{grid-column:1/-1;min-width:0}
+.autopay-toggle{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;line-height:1.5;cursor:pointer}
+.autopay-toggle input{width:44px;height:44px;flex-shrink:0;accent-color:#1b4332}
+.autopay-list{list-style:none;margin:18px 0 0;padding:0}
+.autopay-list li{border-top:1px solid #e2d9c8;padding:14px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.autopay-title{font-size:14px;font-weight:700;line-height:1.6;margin:0}
+.autopay-details{font-size:12px;line-height:1.7;color:#5d625b;margin:6px 0 0}
+.autopay-settings input[aria-invalid="true"],.autopay-settings select[aria-invalid="true"]{border-color:#b54343}
 .cards-card .form-error:empty,.cards-card .action-status:empty{margin:0}
 .cards-card input[aria-invalid="true"]{border-color:#b54343}
 @media(max-width:600px){.cards-grid{grid-template-columns:minmax(0,1fr)}}

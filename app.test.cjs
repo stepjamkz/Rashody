@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(`${__dirname}/app.js`, 'utf8');
 
-function setup(saved = [], clock = Date) {
+function setup(saved = [], clock = Date, extraStorage = {}) {
   class Element {
     constructor() { this.children = []; this.value = ''; this.textContent = ''; this.listeners = {}; this.style = {}; this.attributes = {}; }
     append(...nodes) { this.children.push(...nodes); }
@@ -20,18 +20,26 @@ function setup(saved = [], clock = Date) {
   const get = id => nodes[id] ||= new Element();
   const form = get('#expense-form');
   form.elements = { category: { value: 'Еда' }, comment: { value: '' } };
-  form.reset = () => { get('#amount').value = ''; form.elements.comment.value = ''; form.elements.category.value = 'Еда'; };
+  form.reset = () => { get('#amount').value = ''; form.elements.comment.value = ''; form.elements.category.value = 'Еда'; get('#autopay-enabled').checked = false; };
+  get('#card-form').reset = () => { get('#card-name').value = ''; get('#card-last-four').value = ''; };
   let stored = JSON.stringify(saved);
+  const storage = { ...extraStorage };
   let failSave = false;
+  let failKey = null;
   const windowListeners = {};
   vm.runInNewContext(source, {
     document: { querySelector: get, createElement: () => new Element(), createElementNS: () => new Element(), createDocumentFragment: () => new Element() },
-    localStorage: { getItem: () => stored, setItem: (_, value) => { if (failSave) throw Error('Full'); stored = value; } },
+    localStorage: { getItem: key => key === 'rashody.expenses.v1' ? stored : storage[key] ?? null,
+      setItem: (key, value) => { if (failSave || key === failKey) throw Error('Full'); if (key === 'rashody.expenses.v1') stored = value; else storage[key] = value; } },
     window: { addEventListener(name, callback) { windowListeners[name] = callback; } }, Intl, Date: clock,
   });
   return {
     get, read: () => JSON.parse(stored), failSave: () => { failSave = true; },
-    storageEvent(saved, key = 'rashody.expenses.v1') { stored = JSON.stringify(saved); windowListeners.storage({ key }); },
+    state: () => JSON.parse(storage['rashody.autopay.v1'] || '{"templates":[]}'),
+    storage: () => ({ ...storage }),
+    failKey: key => { failKey = key; },
+    autopay(day, card = 'card-1') { get('#autopay-enabled').checked = true; get('#autopay-enabled').listeners.change(); get('#autopay-day').value = String(day); get('#autopay-card').value = card; },
+    storageEvent(saved, key = 'rashody.expenses.v1') { if (key === 'rashody.expenses.v1' || key === null) stored = JSON.stringify(saved); else storage[key] = JSON.stringify(saved); windowListeners.storage({ key }); },
     focus() { windowListeners.focus(); },
     rows() { return get('#expense-list').children[0].children; },
     edit(index = 0) { this.rows()[index].children[3].children[0].listeners.click(); },
@@ -409,4 +417,139 @@ test('failed writes do not change category totals', () => {
   assert.deepEqual(categoryRows(app), before);
   app.click('#cancel-delete'); app.click('#cancel-edit'); app.submit('300');
   assert.deepEqual(categoryRows(app), before);
+});
+
+const cardStorage = {
+  'rashody.cards.v1': JSON.stringify([{ id: 'card-1', name: 'Kaspi Gold', lastFour: '0021' }]),
+};
+
+test('recurring expense creates one linked template, restores settings and never auto-adds at step two', () => {
+  const app = setup([], Date, cardStorage);
+  assert.equal(app.get('#autopay-fields').hidden, true);
+  assert.equal(app.get('#autopay-card').disabled, true);
+  app.autopay(15);
+  assert.equal(app.get('#autopay-fields').hidden, false);
+  app.submit('5 000', undefined, 'Дом', 'Интернет');
+  assert.equal(app.read().length, 1);
+  const [template] = app.state().templates;
+  assert.equal(app.state().templates.length, 1);
+  assert.equal(template.cents, 500000);
+  assert.equal(template.category, 'Дом');
+  assert.equal(template.day, 15);
+  assert.equal(template.cardLabel, 'Kaspi Gold •• 0021');
+  assert.equal(template.active, true);
+  assert.equal(template.startMonth, app.read()[0].date.slice(0, 7));
+  assert.deepEqual(template.accountedMonths, [template.startMonth]);
+  assert.equal(app.read()[0].templateId, template.id);
+  assert.equal(app.read()[0].autopayMonth, template.startMonth);
+  assert.equal(app.get('#autopay-list').children[0].children[0].textContent, 'Интернет');
+  assert.equal(app.get('#autopay-empty').hidden, true);
+  assert.equal(app.get('#autopay-enabled').checked, false);
+  const restored = setup(app.read(), Date, app.storage());
+  assert.equal(restored.read().length, 1);
+  restored.edit();
+  assert.equal(restored.get('#autopay-enabled').checked, true);
+  assert.equal(restored.get('#autopay-day').value, '15');
+  assert.equal(restored.get('#autopay-card').value, 'card-1');
+});
+
+test('enabling on an ordinary expense and editing keeps identities and respects cancellation', () => {
+  const app = setup([], Date, cardStorage);
+  app.submit('2500');
+  const original = app.read()[0];
+  app.edit(); app.autopay(31); app.submit('2500');
+  assert.equal(app.read().length, 1);
+  assert.equal(app.read()[0].id, original.id);
+  const templateId = app.state().templates[0].id;
+  app.edit(); app.autopay(5); app.submit('3000', original.date, 'Дом');
+  assert.equal(app.read().length, 1);
+  assert.equal(app.state().templates.length, 1);
+  assert.equal(app.state().templates[0].id, templateId);
+  assert.equal(app.state().templates[0].day, 5);
+  assert.equal(app.state().templates[0].cents, 300000);
+  assert.equal(app.get('#autopay-list').children[0].children[0].textContent, 'Дом');
+  const saved = app.read(); const state = app.state();
+  app.edit(); app.autopay(20); app.get('#amount').value = '999';
+  app.click('#cancel-edit');
+  assert.deepEqual(app.read(), saved);
+  assert.deepEqual(app.state(), state);
+  assert.equal(app.get('#autopay-fields').hidden, true);
+});
+
+test('invalid days, missing cards and fractional recurring amounts never save either part', () => {
+  const app = setup([], Date, cardStorage);
+  for (const day of ['', 0, 32, '1,5', '1.5', 'abc']) {
+    app.autopay(day); app.submit('100');
+    assert.match(app.get('#autopay-day-error').textContent, /от 1 до 31/);
+    assert.equal(app.get('#autopay-day').attributes['aria-invalid'], 'true');
+  }
+  app.autopay(1, ''); app.submit('100');
+  assert.match(app.get('#autopay-card-error').textContent, /Выберите/);
+  app.autopay(31); app.submit('10,50');
+  assert.match(app.get('#form-error').textContent, /целых тенге/);
+  assert.equal(app.read().length, 0);
+  assert.equal(app.state().templates.length, 0);
+  const empty = setup();
+  assert.match(empty.get('#autopay-card-hint').textContent, /Сначала сохраните карту/);
+  empty.autopay(15); empty.submit('100');
+  assert.equal(empty.read().length, 0);
+  // A selected card disappearing in another tab is checked again at save time.
+  app.autopay(15); app.storageEvent([], 'rashody.cards.v1'); app.submit('100');
+  assert.equal(app.read().length, 0);
+});
+
+test('template start and accounted month follow past and future source dates', () => {
+  class Clock extends Date { constructor(...args) { super(...(args.length ? args : ['2026-11-29T12:00:00'])); } }
+  const app = setup([], Clock, cardStorage);
+  app.autopay(1); app.submit('100', '2026-10-01');
+  app.autopay(31); app.submit('200', '2027-01-01');
+  const [past, future] = app.state().templates;
+  assert.equal(past.startMonth, '2026-11');
+  assert.deepEqual(past.accountedMonths, []);
+  assert.equal(future.startMonth, '2027-01');
+  assert.deepEqual(future.accountedMonths, ['2027-01']);
+  const source = app.read().find(item => item.date === '2027-01-01');
+  app.edit(0); app.submit('200', '2027-02-01');
+  assert.equal(app.read().find(item => item.id === source.id).autopayMonth, '2027-01');
+  assert.deepEqual(app.state().templates[1].accountedMonths, ['2027-01']);
+});
+
+test('failed template commit preserves both records and form, and interrupted mirror restores both parts', () => {
+  const app = setup([], Date, cardStorage);
+  app.autopay(15); app.failSave(); app.submit('5000');
+  assert.equal(app.read().length, 0);
+  assert.equal(app.state().templates.length, 0);
+  assert.equal(app.get('#autopay-enabled').checked, true);
+  assert.equal(app.get('#autopay-day').value, '15');
+  assert.equal(app.get('#amount').value, '5000');
+  assert.match(app.get('#form-error').textContent, /Не удалось сохранить/);
+  const interrupted = setup([], Date, cardStorage);
+  interrupted.failKey('rashody.expenses.v1');
+  interrupted.autopay(15); interrupted.submit('5000');
+  assert.equal(interrupted.read().length, 0); // Mirror is blocked, durable snapshot is complete.
+  assert.equal(interrupted.state().templates.length, 1);
+  assert.equal(interrupted.state().pendingExpenses.length, 1);
+  const restored = setup(interrupted.read(), Date, interrupted.storage());
+  assert.equal(restored.get('#month-total').textContent.replace(/\s/g, ' '), '5 000 ₸');
+  restored.submit('2500');
+  assert.equal(restored.read().length, 2);
+  assert.equal(restored.state().pendingExpenses, undefined);
+  assert.equal(restored.state().templates.length, 1);
+});
+
+test('template edits reject stale settings from another tab and preserve unrelated templates', () => {
+  const app = setup([], Date, cardStorage);
+  app.autopay(15); app.submit('100'); app.edit();
+  const state = app.state(); state.templates[0].day = 20;
+  app.storageEvent(state, 'rashody.autopay.v1');
+  app.submit('200');
+  assert.match(app.get('#form-error').textContent, /Шаблон изменён/);
+  assert.equal(app.read()[0].cents, 10000);
+  assert.equal(app.state().templates[0].day, 20);
+  app.click('#cancel-edit'); app.edit();
+  const newer = app.state(); newer.templates.push({ ...newer.templates[0], id: 'other-template' });
+  app.storageEvent(newer, 'rashody.autopay.v1'); app.submit('300');
+  assert.equal(app.state().templates.length, 2);
+  assert.equal(app.state().templates[0].cents, 30000);
+  assert.equal(app.state().templates[1].cents, 10000);
 });
