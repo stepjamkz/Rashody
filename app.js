@@ -19,6 +19,85 @@
   let deleteOpener = null;
   const deleteDialog = document.querySelector('#delete-dialog');
 
+  const BUDGET_KEY = 'rashody.budgets.v1';
+  const defaultLimits = { 'Еда': 80000, 'Транспорт': 30000, 'Дом': 60000, 'Другое': 20000 };
+  const budgetMoney = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
+  let budgetLimits = { ...defaultLimits };
+
+  function validLimit(value) {
+    return Number.isSafeInteger(value) && value >= 0 && value <= 9999999999;
+  }
+
+  function readBudgetLimits() {
+    const saved = JSON.parse(localStorage.getItem(BUDGET_KEY) || '{}');
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved) ||
+        Object.entries(saved).some(([category, value]) => !Object.hasOwn(defaultLimits, category) || !validLimit(value))) {
+      throw new Error('Invalid budget limits');
+    }
+    return { ...defaultLimits, ...saved };
+  }
+
+  function initBudgetLimits() {
+    try { budgetLimits = readBudgetLimits(); } catch {
+      document.querySelector('#budget-error').textContent = 'Не удалось прочитать лимиты. Показаны базовые значения. Сохранённые настройки не изменены.';
+    }
+    const container = document.querySelector('#budget-limits');
+    Object.keys(defaultLimits).forEach((category, index) => {
+      const limitForm = document.createElement('form');
+      limitForm.className = 'budget-limit';
+      limitForm.noValidate = true;
+      const heading = document.createElement('h3');
+      heading.textContent = category;
+      const field = document.createElement('div');
+      field.className = 'field';
+      const label = document.createElement('label');
+      label.htmlFor = `budget-limit-${index}`;
+      label.textContent = 'Лимит, ₸';
+      const input = document.createElement('input');
+      input.id = label.htmlFor;
+      input.type = 'text';
+      input.inputMode = 'numeric';
+      input.autocomplete = 'off';
+      input.value = budgetMoney.format(budgetLimits[category]).replace(/\u00a0/g, ' ');
+      input.setAttribute('aria-label', `Лимит: ${category}, ₸`);
+      input.setAttribute('aria-describedby', `budget-limit-error-${index}`);
+      const message = document.createElement('p');
+      message.id = `budget-limit-error-${index}`;
+      message.className = 'form-error';
+      message.setAttribute('aria-live', 'polite');
+      const status = document.createElement('p');
+      status.className = 'action-status';
+      status.setAttribute('role', 'status');
+      const button = document.createElement('button');
+      button.type = 'submit';
+      button.textContent = 'Сохранить';
+      field.append(label, input, message);
+      limitForm.append(heading, field, button, status);
+      limitForm.addEventListener('submit', event => {
+        event.preventDefault();
+        status.textContent = '';
+        const text = input.value;
+        const value = Number(text.replace(/ /g, ''));
+        const valid = /^(?:[0-9]+|[0-9]{1,3}(?: [0-9]{3})+)$/.test(text) && validLimit(value);
+        input.setAttribute('aria-invalid', String(!valid));
+        message.textContent = valid ? '' : 'Введите целый лимит от 0 до 9 999 999 999 ₸.';
+        if (!valid) { input.focus(); return; }
+        try {
+          // Read the latest settings so saving one category preserves the others.
+          const updated = { ...readBudgetLimits(), [category]: value };
+          localStorage.setItem(BUDGET_KEY, JSON.stringify(updated));
+          budgetLimits = updated;
+          input.value = budgetMoney.format(value).replace(/\u00a0/g, ' ');
+          document.querySelector('#budget-error').textContent = '';
+          status.textContent = `Сохранено: ${budgetMoney.format(value).replace(/\u00a0/g, ' ')} ₸`;
+        } catch {
+          message.textContent = 'Не удалось сохранить лимит. Проверьте хранилище браузера и попробуйте снова.';
+        }
+      });
+      container.append(limitForm);
+    });
+  }
+
   // All expense/template writers share this lock across tabs, including file://.
   // Keep each read-modify-write operation inside the callback.
   function withStorageLock(callback) {
@@ -443,6 +522,7 @@
     const fraction = Number(total % 100n);
     document.querySelector('#month-total').textContent = `${totalWhole}${fraction ? ',' + String(fraction).padStart(2, '0') : ''} ₸`;
     document.querySelector('#current-month').textContent = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' }).format(new Date());
+    document.querySelector('#budget-month').textContent = document.querySelector('#current-month').textContent;
     document.querySelector('#month-count').textContent = monthly.length ? `Записей за месяц: ${monthly.length}` : 'Пока без трат';
     const today = localDate();
     const start = new Date(`${today}T12:00:00`);
@@ -500,6 +580,7 @@
     error.textContent = 'Не удалось прочитать сохранённые траты. Проверьте настройки хранилища браузера.';
   }
   dateInput.value = localDate();
+  initBudgetLimits();
   render();
 
   function addDueExpenses() {

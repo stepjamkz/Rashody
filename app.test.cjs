@@ -61,6 +61,65 @@ function setup(saved = [], clock = Date, extraStorage = {}, options = {}) {
   };
 }
 
+function budgetRow(app, index) {
+  const row = app.get('#budget-limits').children[index];
+  return {
+    input: row.children[1].children[1],
+    error: row.children[1].children[2],
+    status: row.children[3],
+    save(value) { this.input.value = value; row.listeners.submit({ preventDefault() {} }); },
+  };
+}
+
+test('budget defaults, individual changes and zero survive reload and a new month', () => {
+  const app = setup();
+  assert.deepEqual([0, 1, 2, 3].map(i => budgetRow(app, i).input.value), ['80 000', '30 000', '60 000', '20 000']);
+  budgetRow(app, 0).save('90 000');
+  budgetRow(app, 3).save('0');
+  const settings = app.storage();
+  const nextMonth = class extends Date { constructor(...args) { super(...(args.length ? args : ['2027-01-01T12:00:00'])); } };
+  for (const restored of [setup([], Date, settings), setup([], nextMonth, settings)]) {
+    assert.deepEqual([0, 1, 2, 3].map(i => budgetRow(restored, i).input.value), ['90 000', '30 000', '60 000', '0']);
+  }
+  assert.match(setup([], nextMonth, settings).get('#budget-month').textContent, /январь 2027/);
+  assert.deepEqual(app.read(), []);
+});
+
+test('budget validation preserves saved limits and failed storage keeps input for retry', () => {
+  const app = setup();
+  const row = budgetRow(app, 0);
+  row.save('85000');
+  const before = app.storage();
+  for (const value of ['', ' ', '-1', '12,5', '12.5', 'текст', '10000000000', 'NaN', 'Infinity', '1e3', '15 00']) {
+    row.save(value);
+    assert.ok(row.error.textContent);
+    assert.deepEqual(app.storage(), before);
+    assert.equal(row.input.attributes['aria-invalid'], 'true');
+  }
+  row.save('9 999 999 999');
+  assert.equal(row.error.textContent, '');
+  app.failKey('rashody.budgets.v1');
+  row.save('15 000');
+  assert.match(row.error.textContent, /Не удалось сохранить/);
+  assert.equal(row.input.value, '15 000');
+  assert.equal(budgetRow(setup([], Date, app.storage()), 0).input.value, '9 999 999 999');
+  app.failKey(null);
+  row.save('15 000');
+  assert.equal(budgetRow(setup([], Date, app.storage()), 0).input.value, '15 000');
+});
+
+test('budget saves preserve newer limits in other categories and unreadable settings', () => {
+  const app = setup();
+  app.storageEvent({ 'Транспорт': 45000 }, 'rashody.budgets.v1');
+  budgetRow(app, 0).save('90000');
+  assert.equal(budgetRow(setup([], Date, app.storage()), 1).input.value, '45 000');
+  const broken = setup([], Date, { 'rashody.budgets.v1': '{broken' });
+  budgetRow(broken, 0).save('90000');
+  assert.ok(broken.get('#budget-error').textContent);
+  assert.match(budgetRow(broken, 0).error.textContent, /Не удалось сохранить/);
+  assert.equal(broken.storage()['rashody.budgets.v1'], '{broken');
+});
+
 test('adds decimal amounts, persists comments as text, and totals the current month', () => {
   const app = setup();
   app.submit('10,25', undefined, 'Еда', '<img src=x onerror=alert(1)>');
