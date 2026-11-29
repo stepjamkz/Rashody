@@ -266,6 +266,65 @@ test('budget saves preserve newer limits in other categories and unreadable sett
   assert.equal(broken.storage()['rashody.budgets.v1'], '{broken');
 });
 
+test('external budget changes refresh balances and clean fields while preserving unfinished and failed input', () => {
+  const app = setup();
+  app.submit('5000');
+  const food = budgetRow(app, 0);
+  const other = budgetRow(app, 3);
+  other.input.value = '15000';
+  app.storageEvent({ 'Еда': 4000, 'Другое': 0 }, 'rashody.budgets.v1');
+  assert.equal(food.input.value, '4 000');
+  assert.equal(food.remaining.textContent, '−1 000 ₸');
+  assert.equal(food.warning.textContent, 'Перерасход: 1 000 ₸');
+  assert.equal(other.input.value, '15000');
+  assert.equal(other.warning.textContent, 'Лимит исчерпан');
+  assert.equal(app.get('#budget-total').textContent, '94 000 ₸');
+  app.storageEvent({ 'Еда': -1 }, 'rashody.budgets.v1');
+  assert.ok(app.get('#budget-error').textContent);
+  assert.equal(app.get('#budget-total').textContent, '94 000 ₸');
+  app.storageEvent({}, 'rashody.budgets.v1');
+  assert.equal(food.input.value, '80 000');
+  assert.equal(app.get('#budget-error').textContent, '');
+  app.failKey('rashody.budgets.v1');
+  food.save('90000');
+  app.storageEvent({ 'Еда': 70000 }, 'rashody.budgets.v1');
+  app.focus();
+  assert.equal(food.input.value, '90000');
+  assert.match(food.error.textContent, /Не удалось сохранить/);
+  assert.equal(food.remaining.textContent, '65 000 ₸');
+  app.failKey(null);
+  food.save(food.input.value);
+  assert.equal(food.remaining.textContent, '85 000 ₸');
+  assert.equal(budgetRow(setup(app.read(), Date, app.storage()), 0).input.value, '90 000');
+});
+
+test('budget focus rollover keeps custom limits and zero and counts only the new calendar month', () => {
+  let today = '2026-12-31T12:00:00';
+  class Clock extends Date {
+    constructor(...args) { super(...(args.length ? args : [today])); }
+  }
+  const app = setup([], Clock);
+  [10000, 5000, 15000, 0].forEach((value, i) => budgetRow(app, i).save(String(value)));
+  app.submit('5000', '2026-12-31');
+  app.submit('2000', '2027-01-31', 'Транспорт');
+  app.submit('1000', '2026-01-01', 'Дом');
+  const saved = app.read();
+  assert.equal(app.get('#budget-spent').textContent, '5 000 ₸');
+  today = '2027-01-01T12:00:00';
+  app.focus();
+  assert.match(app.get('#budget-month').textContent, /январь 2027/);
+  assert.equal(app.get('#budget-total').textContent, '30 000 ₸');
+  assert.equal(app.get('#budget-spent').textContent, '2 000 ₸');
+  assert.equal(app.get('#budget-remaining').textContent, '28 000 ₸');
+  assert.equal(budgetRow(app, 1).remaining.textContent, '3 000 ₸');
+  assert.equal(budgetRow(app, 3).input.value, '0');
+  app.period(1);
+  assert.equal(app.get('#budget-spent').textContent, '2 000 ₸');
+  assert.deepEqual(app.read(), saved);
+  const restored = setup(saved, Clock, app.storage());
+  assert.equal(restored.get('#budget-remaining').textContent, '28 000 ₸');
+});
+
 test('adds decimal amounts, persists comments as text, and totals the current month', () => {
   const app = setup();
   app.submit('10,25', undefined, 'Еда', '<img src=x onerror=alert(1)>');

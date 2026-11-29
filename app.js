@@ -25,6 +25,25 @@
   let budgetLimits = { ...defaultLimits };
   const budgetIndicators = new Map();
 
+  function applyBudgetLimits(updated) {
+    for (const [category, nodes] of budgetIndicators) {
+      const previous = budgetMoney.format(budgetLimits[category]).replace(/\u00a0/g, ' ');
+      // Keep unfinished input and failed saves available for another attempt.
+      if (nodes.input.value === previous && nodes.message.textContent === '') {
+        nodes.input.value = budgetMoney.format(updated[category]).replace(/\u00a0/g, ' ');
+        if (updated[category] !== budgetLimits[category]) nodes.status.textContent = '';
+      }
+    }
+    budgetLimits = updated;
+    document.querySelector('#budget-error').textContent = '';
+  }
+
+  function refreshBudgetLimits() {
+    try { applyBudgetLimits(readBudgetLimits()); } catch {
+      document.querySelector('#budget-error').textContent = 'Не удалось обновить лимиты. Показаны последние доступные значения. Попробуйте вернуться на вкладку ещё раз.';
+    }
+  }
+
   function validLimit(value) {
     return Number.isSafeInteger(value) && value >= 0 && value <= 9999999999;
   }
@@ -85,7 +104,7 @@
         figures.append(pair);
       }
       limitForm.append(figures, warning);
-      budgetIndicators.set(category, { spent, remaining, warning });
+      budgetIndicators.set(category, { spent, remaining, warning, input, message, status });
       limitForm.addEventListener('submit', event => {
         event.preventDefault();
         status.textContent = '';
@@ -99,7 +118,7 @@
           // Read the latest settings so saving one category preserves the others.
           const updated = { ...readBudgetLimits(), [category]: value };
           localStorage.setItem(BUDGET_KEY, JSON.stringify(updated));
-          budgetLimits = updated;
+          applyBudgetLimits(updated);
           renderBudgetCategories();
           input.value = budgetMoney.format(value).replace(/\u00a0/g, ' ');
           document.querySelector('#budget-error').textContent = '';
@@ -783,6 +802,10 @@
   });
 
   window.addEventListener('storage', event => {
+    if (event.key === BUDGET_KEY || event.key === null) {
+      refreshBudgetLimits();
+      render();
+    }
     if (event.key !== STORAGE_KEY && event.key !== AUTOPAY_KEY && event.key !== null) return;
     try {
       const updated = readExpenses();
@@ -794,5 +817,8 @@
       }
     } catch { /* Keep the last valid state if another tab writes invalid data. */ }
   });
-  window.addEventListener('focus', render);
+  window.addEventListener('focus', () => {
+    refreshBudgetLimits();
+    render();
+  });
 })();
