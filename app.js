@@ -116,16 +116,25 @@
     const sums = Object.fromEntries(Object.keys(defaultLimits).map(category => [category, 0n]));
     for (const item of monthly) sums[item.category] += BigInt(item.cents);
     const format = value => `${value < 0n ? '−' : ''}${budgetMoney.format(value < 0n ? -value : value).replace(/\u00a0/g, ' ')} ₸`;
+    let totalSpent = 0n;
+    const showBalance = (remainingNode, warningNode, remaining) => {
+      remainingNode.textContent = format(remaining);
+      warningNode.textContent = remaining < 0n ? `Перерасход: ${format(-remaining)}`
+        : remaining === 0n ? 'Лимит исчерпан' : '';
+      warningNode.className = remaining < 0n ? 'budget-warning budget-overrun' : 'budget-warning';
+    };
     for (const [category, nodes] of budgetIndicators) {
       // Sum legacy fractional amounts exactly before rounding to whole tenge.
       const spent = (sums[category] + 50n) / 100n;
+      totalSpent += spent;
       const remaining = BigInt(budgetLimits[category]) - spent;
       nodes.spent.textContent = format(spent);
-      nodes.remaining.textContent = format(remaining);
-      nodes.warning.textContent = remaining < 0n ? `Перерасход: ${format(-remaining)}`
-        : remaining === 0n ? 'Лимит исчерпан' : '';
-      nodes.warning.className = remaining < 0n ? 'budget-warning budget-overrun' : 'budget-warning';
+      showBalance(nodes.remaining, nodes.warning, remaining);
     }
+    const totalLimit = Object.values(budgetLimits).reduce((sum, value) => sum + BigInt(value), 0n);
+    document.querySelector('#budget-total').textContent = format(totalLimit);
+    document.querySelector('#budget-spent').textContent = format(totalSpent);
+    showBalance(document.querySelector('#budget-remaining'), document.querySelector('#budget-warning'), totalLimit - totalSpent);
   }
 
   // All expense/template writers share this lock across tabs, including file://.

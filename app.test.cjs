@@ -74,6 +74,76 @@ function budgetRow(app, index) {
   };
 }
 
+test('monthly budget follows saved limits and all specification totals', () => {
+  const app = setup();
+  const total = () => app.get('#budget-total').textContent;
+  const remaining = () => app.get('#budget-remaining').textContent;
+  const warning = () => app.get('#budget-warning').textContent;
+  assert.equal(total(), '190 000 ₸');
+  assert.equal(remaining(), '190 000 ₸');
+  assert.equal(app.get('#budget-spent').textContent, '0 ₸');
+  budgetRow(app, 0).save('90000');
+  assert.equal(total(), '200 000 ₸');
+  budgetRow(app, 0).save('85000');
+  assert.equal(total(), '195 000 ₸');
+  assert.deepEqual([1, 2, 3].map(i => budgetRow(app, i).input.value), ['30 000', '60 000', '20 000']);
+  [10000, 5000, 15000, 0].forEach((value, i) => budgetRow(app, i).save(String(value)));
+  assert.equal(total(), '30 000 ₸');
+  app.submit('5000');
+  app.submit('2500', undefined, 'Транспорт');
+  app.submit('12000', undefined, 'Дом');
+  assert.equal(app.get('#month-total').textContent.replace(/\u00a0/g, ' '), '19 500 ₸');
+  assert.equal(app.get('#budget-spent').textContent, '19 500 ₸');
+  assert.equal(remaining(), '10 500 ₸');
+  app.submit('6000');
+  assert.equal(app.get('#budget-spent').textContent, '25 500 ₸');
+  assert.equal(remaining(), '4 500 ₸');
+  assert.equal(warning(), '');
+  assert.equal(budgetRow(app, 0).warning.textContent, 'Перерасход: 1 000 ₸');
+  app.submit('5000', undefined, 'Дом');
+  assert.equal(app.get('#budget-spent').textContent, '30 500 ₸');
+  assert.equal(remaining(), '−500 ₸');
+  assert.equal(warning(), 'Перерасход: 500 ₸');
+  for (const days of [0, 1, 7, 14, 30]) {
+    app.period(days);
+    assert.equal(remaining(), '−500 ₸');
+  }
+  const restored = setup(app.read(), Date, app.storage());
+  assert.equal(restored.get('#budget-remaining').textContent, '−500 ₸');
+  budgetRow(app, 0).save('10500');
+  assert.equal(remaining(), '0 ₸');
+  assert.equal(warning(), 'Лимит исчерпан');
+  budgetRow(app, 0).input.value = '12000';
+  app.period(0);
+  assert.equal(total(), '30 500 ₸');
+  budgetRow(app, 0).save('-1');
+  assert.equal(total(), '30 500 ₸');
+  app.failKey('rashody.budgets.v1');
+  budgetRow(app, 0).save('12000');
+  assert.equal(total(), '30 500 ₸');
+});
+
+test('monthly budget sums rounded category amounts, supports zero and large limits', () => {
+  const app = setup();
+  [0, 1, 2, 3].forEach(i => budgetRow(app, i).save('0'));
+  assert.equal(app.get('#budget-total').textContent, '0 ₸');
+  assert.equal(app.get('#budget-remaining').textContent, '0 ₸');
+  assert.equal(app.get('#budget-warning').textContent, 'Лимит исчерпан');
+  app.submit('0,25');
+  app.submit('0,25');
+  app.submit('0,49', undefined, 'Дом');
+  app.submit('999', '2020-01-01');
+  assert.equal(app.get('#budget-spent').textContent, '1 ₸');
+  assert.equal(app.get('#budget-remaining').textContent, '−1 ₸');
+  [0, 1, 2, 3].forEach(i => budgetRow(app, i).save('9 999 999 999'));
+  assert.equal(app.get('#budget-total').textContent, '39 999 999 996 ₸');
+  assert.equal(app.get('#budget-remaining').textContent, '39 999 999 995 ₸');
+  assert.equal(app.get('#budget-warning').textContent, '');
+  app.edit(1);
+  app.submit('500', '2020-01-01');
+  assert.equal(app.get('#budget-spent').textContent, '0 ₸');
+});
+
 test('category balances follow saved limits, overspending, zero and failed saves', () => {
   const app = setup();
   const food = budgetRow(app, 0);

@@ -10,6 +10,9 @@
 .budget-figures>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:6px}
 .budget-figures dt{color:#5d625b}
 .budget-figures dd{margin:0;min-width:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.budget-summary{margin:0;padding-bottom:16px}
+.budget-summary>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.budget-card>#budget-warning:not(:empty){margin:0 0 16px}
 .budget-warning{margin:8px 0 0;font-size:13px;line-height:1.6;font-weight:700;overflow-wrap:anywhere}
 .budget-warning:empty{margin:0}
 .budget-overrun{color:#b54343}
