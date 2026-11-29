@@ -125,6 +125,86 @@
     return `${whole}${fraction ? ',' + String(fraction).padStart(2, '0') : ''} ₸`;
   }
 
+  // Cards are bookkeeping labels only and never share the expenses storage key.
+  const CARDS_KEY = 'rashody.cards.v1';
+  const cardForm = document.querySelector('#card-form');
+  const cardName = document.querySelector('#card-name');
+  const cardDigits = document.querySelector('#card-last-four');
+  const cardsError = document.querySelector('#cards-error');
+  const cardsStatus = document.querySelector('#cards-status');
+
+  function readCards() {
+    const saved = JSON.parse(localStorage.getItem(CARDS_KEY) || '[]');
+    if (!Array.isArray(saved) || !saved.every(card => card &&
+      typeof card.id === 'string' && card.id.length > 0 &&
+      typeof card.name === 'string' && card.name.trim().length > 0 &&
+      typeof card.lastFour === 'string' && /^[0-9]{4}$/.test(card.lastFour)) ||
+      new Set(saved.map(card => card.id)).size !== saved.length) {
+      throw new Error('Invalid saved cards');
+    }
+    return saved.map(card => ({ id: card.id, name: card.name.trim(), lastFour: card.lastFour }));
+  }
+
+  function renderCards(cards) {
+    const list = document.querySelector('#cards-list');
+    list.replaceChildren();
+    for (const card of cards) list.append(element('li', '', `${card.name} •• ${card.lastFour}`));
+    document.querySelector('#cards-empty').hidden = cards.length > 0;
+  }
+
+  function refreshCards() {
+    try {
+      renderCards(readCards());
+      cardsError.textContent = '';
+    } catch {
+      cardsError.textContent = 'Не удалось прочитать сохранённые карты. Прежние данные не перезаписаны.';
+    }
+  }
+
+  cardForm.addEventListener('submit', event => {
+    event.preventDefault();
+    cardsError.textContent = '';
+    cardsStatus.textContent = '';
+    const name = cardName.value.trim();
+    const lastFour = cardDigits.value;
+    const nameValid = name.length > 0;
+    const digitsValid = /^[0-9]{4}$/.test(lastFour);
+    document.querySelector('#card-name-error').textContent = nameValid ? '' : 'Введите название карты.';
+    document.querySelector('#card-digits-error').textContent = digitsValid ? '' : 'Введите ровно 4 цифры.';
+    cardName.setAttribute('aria-invalid', String(!nameValid));
+    cardDigits.setAttribute('aria-invalid', String(!digitsValid));
+    if (!nameValid || !digitsValid) {
+      (nameValid ? cardDigits : cardName).focus();
+      return;
+    }
+    let cards;
+    try {
+      cards = readCards();
+    } catch {
+      cardsError.textContent = 'Не удалось прочитать сохранённые карты. Прежние данные не перезаписаны.';
+      return;
+    }
+    let id;
+    do {
+      id = globalThis.crypto?.randomUUID?.() || `card:${Date.now()}:${Math.random()}`;
+    } while (cards.some(card => card.id === id));
+    const updated = [...cards, { id, name, lastFour }];
+    try {
+      localStorage.setItem(CARDS_KEY, JSON.stringify(updated));
+    } catch {
+      cardsError.textContent = 'Не удалось сохранить карту. Проверьте доступность и свободное место в хранилище браузера.';
+      return;
+    }
+    renderCards(updated);
+    cardForm.reset();
+    cardsStatus.textContent = `Карта сохранена: ${name} •• ${lastFour}`;
+    cardName.focus();
+  });
+  refreshCards();
+  window.addEventListener('storage', event => {
+    if (event.key === CARDS_KEY || event.key === null) refreshCards();
+  });
+
   function renderCategoryTotals(visible, periodLabel) {
     const sums = Object.fromEntries(Object.keys(categories).map(category => [category, 0n]));
     for (const item of visible) sums[item.category] += BigInt(item.cents);

@@ -44,6 +44,30 @@
         </form>
       </section>
 
+      <section class="form-card cards-card" aria-labelledby="cards-heading">
+        <h2 id="cards-heading">Карты</h2>
+        <p id="cards-note" class="cards-note">Карта только для учёта. Деньги не списываются.</p>
+        <form id="card-form" aria-describedby="cards-note" novalidate>
+          <div class="cards-grid">
+            <div class="field">
+              <label for="card-name">Название</label>
+              <input id="card-name" name="cardName" type="text" placeholder="Например, Kaspi Gold" required autocomplete="off" aria-describedby="card-name-error" />
+              <p id="card-name-error" class="form-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="card-last-four">Последние 4 цифры</label>
+              <input id="card-last-four" name="cardLastFour" type="text" inputmode="numeric" placeholder="4521" required autocomplete="off" aria-describedby="card-digits-error" />
+              <p id="card-digits-error" class="form-error" aria-live="polite"></p>
+            </div>
+          </div>
+          <p id="cards-error" class="form-error" role="alert"></p>
+          <button type="submit">Сохранить карту</button>
+          <p id="cards-status" class="action-status" role="status"></p>
+        </form>
+        <ul id="cards-list" class="cards-list" aria-label="Сохранённые карты"></ul>
+        <p id="cards-empty" class="cards-note">Сохранённых карт пока нет</p>
+      </section>
+
       <section class="category-card" aria-labelledby="category-heading">
         <h2 id="category-heading">Итоги по категориям</h2>
         <p id="category-period" class="category-period">Всё время</p>
