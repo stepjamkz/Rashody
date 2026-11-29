@@ -19,6 +19,15 @@
   let deleteOpener = null;
   const deleteDialog = document.querySelector('#delete-dialog');
 
+  // All expense/template writers share this lock across tabs, including file://.
+  // Keep each read-modify-write operation inside the callback.
+  function withStorageLock(callback) {
+    if (!globalThis.navigator?.locks) return callback();
+    return navigator.locks.request('rashody.expenses', callback).catch(() => {
+      error.textContent = 'Не удалось получить доступ к хранилищу. Обновите страницу и попробуйте снова.';
+    });
+  }
+
   // Legacy records get distinct identities without changing their amounts or timestamps.
   // Identities are persisted with the next successful user change.
   function readExpenses() {
@@ -232,11 +241,11 @@
         const name = template.comment || template.category;
         toggle.setAttribute('aria-label', `${template.active ? 'На паузу' : 'Возобновить'}: ${name}`);
         remove.setAttribute('aria-label', `Удалить шаблон: ${name}`);
-        toggle.addEventListener('click', () => {
+        toggle.addEventListener('click', () => withStorageLock(() => {
           if (!changeTemplate(template, false, message)) return;
           document.querySelector('#autopay-status').textContent = template.active ? 'Шаблон на паузе' : 'Автосписание возобновлено';
           templateButtons.get(template.id)?.toggle.focus();
-        });
+        }));
         remove.addEventListener('click', () => {
           deletingTemplate = JSON.parse(JSON.stringify(template));
           document.querySelector('#delete-template-details').textContent = `${name} · ${formatCents(BigInt(template.cents))} · ${template.cardLabel}`;
@@ -292,11 +301,11 @@
     if (opener) opener.focus();
     else document.querySelector('#autopay-heading').focus();
   });
-  document.querySelector('#confirm-delete-template').addEventListener('click', () => {
+  document.querySelector('#confirm-delete-template').addEventListener('click', () => withStorageLock(() => {
     if (!deletingTemplate || !changeTemplate(deletingTemplate, true, document.querySelector('#delete-template-error'))) return;
     document.querySelector('#autopay-status').textContent = 'Шаблон удалён. Траты сохранены в истории.';
     templateDialog.close();
-  });
+  }));
 
   autopayEnabled.addEventListener('change', () => { updateAutopayFields(); clearAutopayErrors(); });
   updateAutopayFields();
@@ -464,6 +473,7 @@
       const info = element('div', 'expense-info');
       info.append(element('div', 'expense-category', item.category));
       if (item.comment) info.append(element('div', 'expense-comment', item.comment));
+      if (item.automatic) info.append(element('div', 'expense-comment', 'Автосписание'));
       if (item.cardLabel) info.append(element('div', 'expense-comment', item.cardLabel));
       const meta = element('div', 'expense-meta');
       const date = element('time', 'expense-date', dateFormatter.format(new Date(`${item.date}T12:00:00`)));
@@ -492,8 +502,47 @@
   dateInput.value = localDate();
   render();
 
+  function addDueExpenses() {
+    // Without a cross-tab lock, automatic writes cannot safely be deduplicated.
+    if (globalThis.navigator && !navigator.locks) {
+      error.textContent = 'Для автосписаний откройте страницу в актуальном Chrome или Edge с доступом к хранилищу.';
+      return;
+    }
+    try {
+      const state = readAutopayState();
+      const latest = readExpenses();
+      const today = localDate();
+      const month = today.slice(0, 7);
+      const lastDay = new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0).getDate();
+      const added = [];
+      const templates = state.templates.map(template => {
+        const date = `${month}-${String(Math.min(template.day, lastDay)).padStart(2, '0')}`;
+        if (!template.active || month < template.startMonth || date > today || template.accountedMonths.includes(month)) return template;
+        const id = `autopay:${template.id}:${month}`;
+        if (!latest.some(item => item.id === id || (item.templateId === template.id && item.autopayMonth === month))) {
+          added.push({ id, cents: template.cents, category: template.category, comment: template.comment,
+            date, createdAt: Date.now(), templateId: template.id, cardId: template.cardId,
+            cardLabel: template.cardLabel, autopayMonth: month, automatic: true });
+        }
+        return { ...template, accountedMonths: [...template.accountedMonths, month] };
+      });
+      if (templates.some((template, index) => template !== state.templates[index])) {
+        // persist commits the records and the accounted months in one write.
+        if (!persist([...added, ...latest], error, templates)) return;
+      } else {
+        expenses = latest;
+        storageReadable = true;
+      }
+      render();
+    } catch {
+      error.textContent = 'Не удалось добавить автосписания. Прежние данные сохранены. Проверьте хранилище и обновите страницу.';
+    }
+  }
+  withStorageLock(addDueExpenses);
+
   form.addEventListener('submit', event => {
     event.preventDefault();
+    withStorageLock(() => {
     error.textContent = '';
     clearAutopayErrors();
     if (!storageReadable) {
@@ -577,6 +626,7 @@
     render();
     document.querySelector('#status').textContent = wasEditing ? 'Трата изменена' : `Трата добавлена: ${money.format(cents / 100)} ₸, ${expense.category}.`;
     amountInput.focus();
+    });
   });
 
   document.querySelector('#cancel-edit').addEventListener('click', () => { resetEditor(); amountInput.focus(); });
@@ -587,7 +637,7 @@
     else document.querySelector('#expenses-heading').focus();
     deleteOpener = null;
   });
-  document.querySelector('#confirm-delete').addEventListener('click', () => {
+  document.querySelector('#confirm-delete').addEventListener('click', () => withStorageLock(() => {
     if (!deleting) return;
     const messageNode = document.querySelector('#delete-error');
     messageNode.textContent = '';
@@ -597,7 +647,7 @@
     render();
     document.querySelector('#status').textContent = 'Трата удалена';
     deleteDialog.close();
-  });
+  }));
 
   document.querySelector('#period-buttons').addEventListener('click', event => {
     const button = event.target.closest('button[data-days]');

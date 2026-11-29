@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(`${__dirname}/app.js`, 'utf8');
 
-function setup(saved = [], clock = Date, extraStorage = {}) {
+function setup(saved = [], clock = Date, extraStorage = {}, options = {}) {
   class Element {
     constructor() { this.children = []; this.value = ''; this.textContent = ''; this.listeners = {}; this.style = {}; this.attributes = {}; }
     append(...nodes) { this.children.push(...nodes); }
@@ -25,7 +25,7 @@ function setup(saved = [], clock = Date, extraStorage = {}) {
   let stored = JSON.stringify(saved);
   const storage = { ...extraStorage };
   let failSave = false;
-  let failKey = null;
+  let failKey = options.failKey ?? null;
   const windowListeners = {};
   vm.runInNewContext(source, {
     document: { querySelector: get, createElement: () => new Element(), createElementNS: () => new Element(), createDocumentFragment: () => new Element() },
@@ -423,7 +423,103 @@ const cardStorage = {
   'rashody.cards.v1': JSON.stringify([{ id: 'card-1', name: 'Kaspi Gold', lastFour: '0021' }]),
 };
 
-test('recurring expense creates one linked template, restores settings and never auto-adds at step two', () => {
+function fixedClock(date) {
+  return class extends Date {
+    constructor(...args) { super(...(args.length ? args : [`${date}T12:00:00`])); }
+    static now() { return new this().getTime(); }
+  };
+}
+
+function dueStorage(overrides = {}) {
+  return { ...cardStorage, 'rashody.autopay.v1': JSON.stringify({ templates: [{
+    id: 'due-1', cents: 1200000, category: 'Дом', comment: 'Аренда', day: 15,
+    cardId: 'card-1', cardLabel: 'Kaspi Gold •• 0021', active: true,
+    startMonth: '2026-01', accountedMonths: [], ...overrides,
+  }] }) };
+}
+
+test('automatic entries respect due dates, month ends, leap years, year changes and skipped months', () => {
+  for (const [today, day, expected] of [
+    ['2026-06-14', 15, null], ['2026-06-15', 15, '2026-06-15'], ['2026-06-20', 15, '2026-06-15'],
+    ['2026-04-30', 31, '2026-04-30'], ['2026-05-30', 31, null], ['2026-05-31', 31, '2026-05-31'],
+    ['2027-02-28', 31, '2027-02-28'], ['2028-02-29', 31, '2028-02-29'],
+    ['2027-01-20', 15, '2027-01-15'], ['2026-09-20', 15, '2026-09-15'],
+  ]) {
+    const app = setup([], fixedClock(today), dueStorage({ day }));
+    assert.equal(app.read().length, expected ? 1 : 0, today);
+    if (!expected) continue;
+    const record = app.read()[0];
+    assert.equal(record.date, expected);
+    assert.equal(record.automatic, true);
+    assert.equal(record.cardLabel, 'Kaspi Gold •• 0021');
+    assert.equal(record.autopayMonth, today.slice(0, 7));
+    assert.deepEqual(app.state().templates[0].accountedMonths, [today.slice(0, 7)]);
+    assert.equal(app.state().templates[0].day, day);
+    assert.equal(setup(app.read(), fixedClock(today), app.storage()).read().length, 1);
+    assert.ok(app.rows()[0].children[1].children.some(node => node.textContent === 'Автосписание'));
+  }
+  assert.equal(setup([], fixedClock('2026-06-20'), dueStorage({ startMonth: '2026-07' })).read().length, 0);
+});
+
+test('pause defers automatic entry until reopening after resume; independent templates both run', () => {
+  const app = setup([], fixedClock('2026-06-20'), dueStorage({ active: false }));
+  assert.equal(app.read().length, 0);
+  app.get('#autopay-list').children[0].children[2].children[0].listeners.click();
+  assert.equal(app.read().length, 0);
+  const resumed = setup(app.read(), fixedClock('2026-06-20'), app.storage());
+  assert.equal(resumed.read().length, 1);
+  const state = JSON.parse(dueStorage()['rashody.autopay.v1']);
+  state.templates.push({ ...state.templates[0], id: 'due-2' });
+  assert.equal(setup([], fixedClock('2026-06-20'), { 'rashody.autopay.v1': JSON.stringify(state) }).read().length, 2);
+});
+
+test('automatic entries total 19500 and filters only change visible category totals', () => {
+  const records = [500000, 250000].map((cents, i) => ({ id: `old-${i}`, cents,
+    category: i ? 'Транспорт' : 'Еда', date: '2026-06-20', comment: '', createdAt: i }));
+  const app = setup(records, fixedClock('2026-06-20'), dueStorage());
+  assert.equal(app.get('#month-total').textContent.replace(/\s/g, ' '), '19 500 ₸');
+  assert.equal(app.get('#category-total').textContent.replace(/\s/g, ' '), '19 500 ₸');
+  app.period(1);
+  assert.equal(app.get('#category-total').textContent.replace(/\s/g, ' '), '7 500 ₸');
+  assert.equal(app.get('#month-total').textContent.replace(/\s/g, ' '), '19 500 ₸');
+  assert.equal(setup(app.read(), fixedClock('2026-06-20'), app.storage()).read().length, 3);
+});
+
+test('editing date or amount and deleting an automatic entry never recreates the accounted month', () => {
+  let app = setup([], fixedClock('2026-06-20'), dueStorage());
+  app.edit(); app.autopay(1); app.submit('13000', '2026-05-01', 'Дом');
+  app = setup(app.read(), fixedClock('2026-06-20'), app.storage());
+  assert.equal(app.read().length, 1);
+  assert.equal(app.read()[0].date, '2026-05-01');
+  app.remove(); app.click('#confirm-delete');
+  app = setup(app.read(), fixedClock('2026-06-20'), app.storage());
+  assert.equal(app.read().length, 0);
+  const next = setup(app.read(), fixedClock('2026-07-20'), app.storage());
+  assert.equal(next.read().length, 1);
+  assert.equal(next.read()[0].date, '2026-07-01');
+});
+
+test('failed automatic commit and interrupted mirrors recover without lost records or duplicates', () => {
+  const old = [{ id: 'old', cents: 100, category: 'Еда', date: '2026-06-01', comment: '', createdAt: 1 }];
+  const clock = fixedClock('2026-06-20');
+  const failed = setup(old, clock, dueStorage(), { failKey: 'rashody.autopay.v1' });
+  assert.deepEqual(failed.read(), old);
+  assert.deepEqual(failed.state().templates[0].accountedMonths, []);
+  assert.match(failed.get('#form-error').textContent, /Не удалось сохранить/);
+  const recovered = setup(failed.read(), clock, failed.storage());
+  assert.equal(recovered.read().length, 2);
+  const interrupted = setup(old, clock, dueStorage(), { failKey: 'rashody.expenses.v1' });
+  assert.deepEqual(interrupted.read(), old);
+  assert.equal(interrupted.state().pendingExpenses.length, 2);
+  assert.equal(interrupted.get('#month-total').textContent.replace(/\s/g, ' '), '12 001 ₸');
+  const reopened = setup(interrupted.read(), clock, interrupted.storage());
+  assert.equal(reopened.get('#expense-count').textContent, 2);
+  reopened.submit('10');
+  assert.equal(reopened.read().length, 3);
+  assert.equal(reopened.state().pendingExpenses, undefined);
+});
+
+test('recurring expense creates one linked template, restores settings and accounts for the source month', () => {
   const app = setup([], Date, cardStorage);
   assert.equal(app.get('#autopay-fields').hidden, true);
   assert.equal(app.get('#autopay-card').disabled, true);
