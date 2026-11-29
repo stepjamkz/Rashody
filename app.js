@@ -23,6 +23,7 @@
   const defaultLimits = { 'Еда': 80000, 'Транспорт': 30000, 'Дом': 60000, 'Другое': 20000 };
   const budgetMoney = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
   let budgetLimits = { ...defaultLimits };
+  const budgetIndicators = new Map();
 
   function validLimit(value) {
     return Number.isSafeInteger(value) && value >= 0 && value <= 9999999999;
@@ -73,6 +74,18 @@
       button.textContent = 'Сохранить';
       field.append(label, input, message);
       limitForm.append(heading, field, button, status);
+      const figures = element('dl', 'budget-figures');
+      const spent = element('dd', '');
+      const remaining = element('dd', '');
+      const warning = element('p', 'budget-warning');
+      warning.setAttribute('role', 'status');
+      for (const [label, value] of [['Потрачено', spent], ['Осталось', remaining]]) {
+        const pair = element('div', '');
+        pair.append(element('dt', '', label), value);
+        figures.append(pair);
+      }
+      limitForm.append(figures, warning);
+      budgetIndicators.set(category, { spent, remaining, warning });
       limitForm.addEventListener('submit', event => {
         event.preventDefault();
         status.textContent = '';
@@ -87,6 +100,7 @@
           const updated = { ...readBudgetLimits(), [category]: value };
           localStorage.setItem(BUDGET_KEY, JSON.stringify(updated));
           budgetLimits = updated;
+          renderBudgetCategories();
           input.value = budgetMoney.format(value).replace(/\u00a0/g, ' ');
           document.querySelector('#budget-error').textContent = '';
           status.textContent = `Сохранено: ${budgetMoney.format(value).replace(/\u00a0/g, ' ')} ₸`;
@@ -96,6 +110,22 @@
       });
       container.append(limitForm);
     });
+  }
+
+  function renderBudgetCategories(monthly = expenses.filter(item => item.date.startsWith(localDate().slice(0, 7)))) {
+    const sums = Object.fromEntries(Object.keys(defaultLimits).map(category => [category, 0n]));
+    for (const item of monthly) sums[item.category] += BigInt(item.cents);
+    const format = value => `${value < 0n ? '−' : ''}${budgetMoney.format(value < 0n ? -value : value).replace(/\u00a0/g, ' ')} ₸`;
+    for (const [category, nodes] of budgetIndicators) {
+      // Sum legacy fractional amounts exactly before rounding to whole tenge.
+      const spent = (sums[category] + 50n) / 100n;
+      const remaining = BigInt(budgetLimits[category]) - spent;
+      nodes.spent.textContent = format(spent);
+      nodes.remaining.textContent = format(remaining);
+      nodes.warning.textContent = remaining < 0n ? `Перерасход: ${format(-remaining)}`
+        : remaining === 0n ? 'Лимит исчерпан' : '';
+      nodes.warning.className = remaining < 0n ? 'budget-warning budget-overrun' : 'budget-warning';
+    }
   }
 
   // All expense/template writers share this lock across tabs, including file://.
@@ -517,6 +547,7 @@
     renderAutopay();
     const currentMonth = localDate().slice(0, 7);
     const monthly = expenses.filter(item => item.date.startsWith(currentMonth));
+    renderBudgetCategories(monthly);
     const total = monthly.reduce((sum, item) => sum + BigInt(item.cents), 0n);
     const totalWhole = new Intl.NumberFormat('ru-RU').format(total / 100n);
     const fraction = Number(total % 100n);

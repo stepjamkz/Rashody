@@ -6,6 +6,13 @@
 .budget-limit h3{font-size:14px;margin:0 0 14px}
 .budget-limit button{margin-top:12px;min-width:44px}
 .budget-limit input[aria-invalid="true"]{border-color:#b54343}
+.budget-figures{margin:16px 0 0;font-size:13px;line-height:1.6}
+.budget-figures>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:6px}
+.budget-figures dt{color:#5d625b}
+.budget-figures dd{margin:0;min-width:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.budget-warning{margin:8px 0 0;font-size:13px;line-height:1.6;font-weight:700;overflow-wrap:anywhere}
+.budget-warning:empty{margin:0}
+.budget-overrun{color:#b54343}
 .budget-limit .form-error,.budget-limit .action-status{overflow-wrap:anywhere;line-height:1.6}
 .budget-limit .form-error:empty,.budget-limit .action-status:empty,.budget-card>.form-error:empty{margin:0}
 @media(max-width:600px){.budget-limits{grid-template-columns:minmax(0,1fr)}}

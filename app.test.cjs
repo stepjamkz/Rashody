@@ -67,9 +67,85 @@ function budgetRow(app, index) {
     input: row.children[1].children[1],
     error: row.children[1].children[2],
     status: row.children[3],
+    spent: row.children[4].children[0].children[1],
+    remaining: row.children[4].children[1].children[1],
+    warning: row.children[5],
     save(value) { this.input.value = value; row.listeners.submit({ preventDefault() {} }); },
   };
 }
+
+test('category balances follow saved limits, overspending, zero and failed saves', () => {
+  const app = setup();
+  const food = budgetRow(app, 0);
+  food.save('10 000');
+  app.submit('5000');
+  assert.equal(food.remaining.textContent, '5 000 ₸');
+  app.submit('6000');
+  assert.equal(food.spent.textContent, '11 000 ₸');
+  assert.equal(food.remaining.textContent, '−1 000 ₸');
+  assert.equal(food.warning.textContent, 'Перерасход: 1 000 ₸');
+  food.input.value = '12000';
+  app.period(1);
+  assert.equal(food.remaining.textContent, '−1 000 ₸');
+  food.save('11000');
+  assert.equal(food.remaining.textContent, '0 ₸');
+  assert.equal(food.warning.textContent, 'Лимит исчерпан');
+  food.save('12000');
+  assert.equal(food.remaining.textContent, '1 000 ₸');
+  assert.equal(food.warning.textContent, '');
+  food.save('-1');
+  assert.equal(food.remaining.textContent, '1 000 ₸');
+  app.failKey('rashody.budgets.v1');
+  food.save('0');
+  assert.equal(food.remaining.textContent, '1 000 ₸');
+  app.failKey(null);
+  const other = budgetRow(app, 3);
+  other.save('0');
+  assert.equal(other.warning.textContent, 'Лимит исчерпан');
+  app.submit('500', undefined, 'Другое');
+  assert.equal(other.remaining.textContent, '−500 ₸');
+  assert.equal(other.warning.textContent, 'Перерасход: 500 ₸');
+});
+
+test('category budgets recalculate after editing category, month and amount or deleting', () => {
+  const app = setup();
+  const food = budgetRow(app, 0);
+  const home = budgetRow(app, 2);
+  app.submit('5000');
+  app.submit('6000');
+  app.edit();
+  app.submit('6500', undefined, 'Дом');
+  assert.equal(food.spent.textContent, '5 000 ₸');
+  assert.equal(home.spent.textContent, '6 500 ₸');
+  app.edit();
+  app.submit('6500', '2020-01-01', 'Дом');
+  assert.equal(home.spent.textContent, '0 ₸');
+  app.remove(1);
+  app.click('#confirm-delete');
+  assert.equal(home.spent.textContent, '0 ₸');
+  app.remove();
+  app.click('#confirm-delete');
+  assert.equal(food.spent.textContent, '0 ₸');
+});
+
+test('category budgets use calendar month, round summed cents and survive reload', () => {
+  const clock = class extends Date { constructor(...args) { super(...(args.length ? args : ['2026-11-15T12:00:00'])); } };
+  const app = setup([], clock);
+  app.submit('5000', '2026-11-01');
+  app.submit('2500', '2026-11-15', 'Транспорт');
+  app.submit('12000', '2026-11-30', 'Дом');
+  assert.equal(app.get('#month-total').textContent.replace(/\u00a0/g, ' '), '19 500 ₸');
+  app.submit('0,25', '2026-11-30');
+  app.submit('0,25', '2026-11-30');
+  app.submit('900', '2025-11-15');
+  app.submit('900', '2026-10-31');
+  for (const view of [app, setup(app.read(), clock, app.storage())]) {
+    for (const days of [0, 1, 7, 14, 30]) {
+      view.period(days);
+      assert.deepEqual([0, 1, 2, 3].map(i => budgetRow(view, i).spent.textContent), ['5 001 ₸', '2 500 ₸', '12 000 ₸', '0 ₸']);
+    }
+  }
+});
 
 test('budget defaults, individual changes and zero survive reload and a new month', () => {
   const app = setup();
