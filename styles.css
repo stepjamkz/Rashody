@@ -34,6 +34,8 @@
 #autopay-heading:focus-visible{outline:3px solid #1b4332;outline-offset:3px}
 .autopay-settings input[aria-invalid="true"],.autopay-settings select[aria-invalid="true"]{border-color:#b54343}
 .cards-card .form-error:empty,.cards-card .action-status:empty{margin:0}
+#cards-status{overflow-wrap:anywhere}
+#cards-status{overflow-wrap:anywhere}
 .cards-card input[aria-invalid="true"]{border-color:#b54343}
 @media(max-width:600px){.cards-grid{grid-template-columns:minmax(0,1fr)}}
 .month-summary{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
