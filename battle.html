@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Вечер вёрстки</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-violet-50 font-sans text-slate-950 antialiased">
+    <main class="grid min-h-dvh place-items-center px-4 py-8 md:px-8">
+      <article
+        aria-labelledby="event-title"
+        class="grid w-full max-w-4xl gap-6 rounded-3xl bg-white p-6 shadow-xl shadow-violet-950/10 md:grid-cols-[1fr_15rem] md:items-stretch md:gap-8 md:p-10"
+      >
+        <div>
+          <h1 id="event-title" class="text-4xl font-bold tracking-tight md:text-6xl">Вечер вёрстки</h1>
+          <p class="mt-4 max-w-md text-base leading-relaxed text-gray-600 md:text-lg">
+            Соберём адаптивную карточку и попрактикуемся с Tailwind CSS.
+          </p>
+          <button
+            type="button"
+            class="mt-6 min-h-11 w-full rounded-full bg-slate-950 px-6 py-2 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-700 md:w-auto"
+          >
+            Записаться
+          </button>
+        </div>
+        <time
+          datetime="2026-12-12T19:00"
+          class="flex flex-col justify-center gap-1 rounded-2xl bg-violet-700 p-5 text-white md:p-6"
+        >
+          <span class="text-2xl font-semibold">12 декабря</span>
+          <span>Суббота, 19:00</span>
+        </time>
+      </article>
+    </main>
+  </body>
+</html>
