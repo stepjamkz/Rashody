@@ -1,37 +1,5 @@
-*{box-sizing:border-box}body{margin:0}.app{max-width:908px;margin:auto;padding:24px 28px}dialog h2{font-size:16px;font-weight:800;margin:0;letter-spacing:-.3px}button{font:inherit;font-size:12px;font-weight:700;background:#1b4332;color:#fffdf9;border:0;border-radius:8px;padding:12px 18px;cursor:pointer;transition:background .15s;white-space:nowrap}button span{font-size:17px;line-height:0;margin-right:6px;font-weight:400}button:focus-visible{outline:3px solid #1b4332;outline-offset:3px}.form-error{font-size:12px;color:#b54343;margin:12px 0;min-height:0}.form-error:empty{margin:17px 0 0}.page-footer{text-align:center;color:#5d625b;font-size:10px;padding-top:28px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+*{box-sizing:border-box}body{margin:0}.app{max-width:908px;margin:auto;padding:24px 28px}.form-error{font-size:12px;color:#b54343;margin:12px 0;min-height:0}.form-error:empty{margin:17px 0 0}.page-footer{text-align:center;color:#5d625b;font-size:10px;padding-top:28px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-.form-actions,.dialog-actions{display:flex;flex-wrap:wrap;gap:10px}
-.secondary-button{background:#fffdf9;color:#1b4332;border:1px solid #827765}
-.delete-button{background:#fffdf9;color:#852c2c;border:1px solid #965b50}
 .action-status{font-size:13px;line-height:1.6;color:#1b4332}
 [hidden]{display:none!important}
-dialog{width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;border:1px solid #e2d9c8;border-radius:14px;padding:24px;background:#fffdf9;color:#1f2421}
-dialog::backdrop{background:#1f242159}
-dialog p{line-height:1.6;overflow-wrap:anywhere}
-.dialog-actions{justify-content:flex-end}
-
-@media(hover:hover) and (pointer:fine){
-  .secondary-button:hover{background:#eee8dc;color:#1b4332}
-  .delete-button:hover{background:#f4e5df;color:#6f2222}
-}
-/* Motion uses transforms only, so controls keep their place in the layout. */
-button{transition:background-color 220ms ease,color 220ms ease,border-color 220ms ease,box-shadow 220ms ease,transform 220ms ease}
-@media(hover:hover) and (pointer:fine){
-  button:hover{background:#245540;transform:translateY(-1px);box-shadow:0 2px 6px #1f242114}
-  .period-buttons button:hover{background:#eee8dc;color:#1b4332;border-color:#1b4332}
-  .period-buttons button[aria-pressed="true"]:hover{background:#143526;color:#fffdf9;border-color:#143526}
-}
-button:active{transform:translateY(0) scale(.99);box-shadow:none}
-@media(prefers-reduced-motion:reduce){
-  button{transition:none}
-  button:hover,button:active{transform:none}
-}
-button{min-height:44px}
-.period-field{grid-column:1/-1;min-width:0}
-.period-label{display:block;font-size:11px;font-weight:700;color:#4c554d;margin-bottom:8px}
-.period-buttons{display:flex;flex-wrap:wrap;gap:8px}
-.period-buttons button{background:#f2eee5;color:#1b4332;border:1px solid #827765;padding:10px 13px;min-width:44px}
-.period-buttons button[aria-pressed="true"]{background:#1b4332;color:#fffdf9;border-color:#1b4332}
-
-.period-hint{font-size:11px;line-height:1.6;color:#5d625b;margin:8px 0 0}
 @media(min-width:1400px){.app{padding-top:32px}}@media(max-width:600px){.app{padding:16px 18px 24px}}

@@ -68,6 +68,20 @@
           to { opacity: 1; transform: translateY(0); }
         }
       }
+
+      @utility action-button {
+        @apply min-h-11 min-w-11 cursor-pointer rounded-sm border px-4 py-2 text-label font-bold whitespace-nowrap;
+        @apply focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary;
+        @apply disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-surface-container disabled:text-on-surface-variant;
+        @apply motion-safe:transition motion-safe:duration-[220ms] motion-safe:enabled:hover:-translate-y-px motion-safe:enabled:active:scale-99 enabled:hover:shadow-level-1 enabled:active:shadow-none;
+      }
+
+      @utility period-button {
+        @apply border-outline bg-surface-container text-on-surface;
+        @apply enabled:hover:bg-secondary-container enabled:hover:text-on-secondary-container;
+        @apply aria-pressed:enabled:border-primary aria-pressed:enabled:bg-primary aria-pressed:enabled:text-on-primary;
+        @apply aria-pressed:enabled:hover:bg-primary/90 aria-pressed:enabled:hover:text-on-primary;
+      }
     </style>
     <script src="app.js" defer></script>
   </head>
@@ -135,16 +149,16 @@
               <label for="date" class="mb-2 block text-label font-bold text-on-surface-variant">Дата <span class="font-normal">*</span></label>
               <input id="date" class="h-11 w-full min-w-0 rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:bg-surface-container disabled:text-on-surface-variant aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" name="date" type="date" required aria-describedby="form-error" />
             </div>
-            <div class="period-field">
-              <span id="period-label" class="period-label">Показать историю за период</span>
-              <div id="period-buttons" class="period-buttons" role="group" aria-labelledby="period-label">
-                <button type="button" data-days="0" aria-pressed="true">Всё время</button>
-                <button type="button" data-days="1" aria-pressed="false">Сутки</button>
-                <button type="button" data-days="7" aria-pressed="false">7 дней</button>
-                <button type="button" data-days="14" aria-pressed="false">14 дней</button>
-                <button type="button" data-days="30" aria-pressed="false">Месяц</button>
+            <div class="col-span-full min-w-0">
+              <span id="period-label" class="mb-2 block text-label font-bold text-on-surface-variant">Показать историю за период</span>
+              <div id="period-buttons" class="flex flex-wrap gap-2" role="group" aria-labelledby="period-label">
+                <button class="action-button period-button" type="button" data-days="0" aria-pressed="true">Всё время</button>
+                <button class="action-button period-button" type="button" data-days="1" aria-pressed="false">Сутки</button>
+                <button class="action-button period-button" type="button" data-days="7" aria-pressed="false">7 дней</button>
+                <button class="action-button period-button" type="button" data-days="14" aria-pressed="false">14 дней</button>
+                <button class="action-button period-button" type="button" data-days="30" aria-pressed="false">Месяц</button>
               </div>
-              <p id="period-hint" class="period-hint" role="status">Все траты. Итог сверху — за текущий месяц.</p>
+              <p id="period-hint" class="m-0 mt-2 text-label text-on-surface-variant" role="status">Все траты. Итог сверху — за текущий месяц.</p>
             </div>
             <div class="col-span-full min-w-0">
               <label for="comment" class="mb-2 block text-label font-bold text-on-surface-variant">Комментарий <span class="ms-2 font-normal">необязательно</span></label>
@@ -168,7 +182,7 @@
             </div>
           </div>
           <p id="form-error" class="m-0 wrap-anywhere text-label text-error mt-4 not-empty:mb-4" role="alert"></p>
-          <div class="flex items-center justify-between gap-4 border-t border-outline-variant pt-4 [@media(max-width:600px)]:flex-col-reverse [@media(max-width:600px)]:items-stretch"><span class="text-label text-on-surface-variant [@media(max-width:600px)]:text-center"><span class="me-2" aria-hidden="true">◈</span> Данные сохраняются в этом браузере</span><div class="form-actions"><button id="cancel-edit" class="secondary-button" type="button" hidden>Отмена</button><button id="submit-expense" type="submit">Добавить трату</button></div></div>
+          <div class="flex items-center justify-between gap-4 border-t border-outline-variant pt-4 [@media(max-width:600px)]:flex-col-reverse [@media(max-width:600px)]:items-stretch"><span class="text-label text-on-surface-variant [@media(max-width:600px)]:text-center"><span class="me-2" aria-hidden="true">◈</span> Данные сохраняются в этом браузере</span><div class="flex flex-wrap gap-2"><button id="cancel-edit" class="action-button border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container" type="button" hidden>Отмена</button><button id="submit-expense" class="action-button border-transparent bg-primary text-on-primary enabled:hover:bg-primary/90" type="submit">Добавить трату</button></div></div>
         </form>
       </section>
 
@@ -189,7 +203,7 @@
             </div>
           </div>
           <p id="cards-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-4" role="alert"></p>
-          <button class="mt-4" type="submit">Сохранить карту</button>
+          <button class="action-button mt-4 border-transparent bg-primary text-on-primary enabled:hover:bg-primary/90" type="submit">Сохранить карту</button>
           <p id="cards-status" class="m-0 wrap-anywhere text-label text-primary not-empty:mt-2" role="status"></p>
         </form>
         <ul id="cards-list" class="m-0 mt-4 list-none p-0 [&>li]:border-t [&>li]:border-outline-variant [&>li]:py-4 [&>li]:wrap-anywhere [&>li]:text-body [&>li]:whitespace-pre-wrap" aria-label="Сохранённые карты"></ul>
@@ -211,19 +225,19 @@
       <p id="status" class="action-status" role="status" aria-live="polite"></p>
       <footer class="page-footer">Больше ясности. Меньше забот.</footer>
     </main>
-    <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-details delete-warning">
-      <h2 id="delete-title">Удалить трату?</h2>
-      <p id="delete-details"></p>
-      <p id="delete-warning">Удаление нельзя отменить.</p>
-      <p id="delete-error" class="form-error" role="alert"></p>
-      <div class="dialog-actions"><button id="cancel-delete" class="secondary-button" type="button" autofocus>Отмена</button><button id="confirm-delete" class="delete-button" type="button">Удалить</button></div>
+    <dialog id="delete-dialog" class="m-auto max-h-[calc(100%-32px)] w-[min(420px,calc(100%-32px))] overflow-auto rounded-xl border border-outline-variant bg-surface-container p-6 text-on-surface shadow-level-3 backdrop:bg-scrim/32" aria-labelledby="delete-title" aria-describedby="delete-details delete-warning">
+      <h2 id="delete-title" class="m-0 text-title font-extrabold">Удалить трату?</h2>
+      <p id="delete-details" class="m-0 mt-4 wrap-anywhere text-body"></p>
+      <p id="delete-warning" class="m-0 mt-4 wrap-anywhere text-body text-on-surface-variant">Удаление нельзя отменить.</p>
+      <p id="delete-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-4" role="alert"></p>
+      <div class="mt-4 flex flex-wrap justify-end gap-2"><button id="cancel-delete" class="action-button border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container" type="button" autofocus>Отмена</button><button id="confirm-delete" class="action-button border-transparent bg-error text-on-error enabled:hover:bg-error/90" type="button">Удалить</button></div>
     </dialog>
-    <dialog id="delete-template-dialog" aria-labelledby="delete-template-title" aria-describedby="delete-template-details delete-template-warning">
-      <h2 id="delete-template-title">Удалить шаблон?</h2>
-      <p id="delete-template-details"></p>
-      <p id="delete-template-warning">Будущие автосписания прекратятся. Уже созданные траты останутся в истории. Удаление шаблона нельзя отменить.</p>
-      <p id="delete-template-error" class="form-error" role="alert"></p>
-      <div class="dialog-actions"><button id="cancel-delete-template" class="secondary-button" type="button" autofocus>Отмена</button><button id="confirm-delete-template" class="delete-button" type="button">Удалить</button></div>
+    <dialog id="delete-template-dialog" class="m-auto max-h-[calc(100%-32px)] w-[min(420px,calc(100%-32px))] overflow-auto rounded-xl border border-outline-variant bg-surface-container p-6 text-on-surface shadow-level-3 backdrop:bg-scrim/32" aria-labelledby="delete-template-title" aria-describedby="delete-template-details delete-template-warning">
+      <h2 id="delete-template-title" class="m-0 text-title font-extrabold">Удалить шаблон?</h2>
+      <p id="delete-template-details" class="m-0 mt-4 wrap-anywhere text-body"></p>
+      <p id="delete-template-warning" class="m-0 mt-4 wrap-anywhere text-body text-on-surface-variant">Будущие автосписания прекратятся. Уже созданные траты останутся в истории. Удаление шаблона нельзя отменить.</p>
+      <p id="delete-template-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-4" role="alert"></p>
+      <div class="mt-4 flex flex-wrap justify-end gap-2"><button id="cancel-delete-template" class="action-button border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container" type="button" autofocus>Отмена</button><button id="confirm-delete-template" class="action-button border-transparent bg-error text-on-error enabled:hover:bg-error/90" type="button">Удалить</button></div>
     </dialog>
   </body>
 </html>

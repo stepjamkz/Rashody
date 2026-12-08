@@ -1,4 +1,6 @@
 (() => {
+  const secondaryAction = 'action-button border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container';
+  const deleteAction = 'action-button border-error bg-surface-container-lowest text-error enabled:hover:bg-error-container enabled:hover:text-on-error-container';
   'use strict';
 
   const STORAGE_KEY = 'rashody.expenses.v1';
@@ -91,7 +93,7 @@
       status.className = 'm-0 wrap-anywhere text-label text-primary not-empty:mt-2';
       status.setAttribute('role', 'status');
       const button = document.createElement('button');
-      button.className = 'mt-4 min-w-11';
+      button.className = 'action-button mt-4 border-transparent bg-primary text-on-primary enabled:hover:bg-primary/90';
       button.type = 'submit';
       button.textContent = 'Сохранить';
       field.append(label, input, message);
@@ -381,8 +383,8 @@
         row.append(element('p', 'm-0 text-body font-bold', template.comment || template.category),
           element('p', 'm-0 mt-2 text-label text-on-surface-variant', `${formatCents(BigInt(template.cents))} · ${template.category}\nКаждый месяц, день ${template.day}\n${template.cardLabel}${template.active ? '' : '\nНа паузе'}`));
         const actions = element('div', 'mt-4 flex flex-wrap gap-2');
-        const toggle = element('button', 'secondary-button', template.active ? 'На паузу' : 'Возобновить');
-        const remove = element('button', 'secondary-button delete-button', 'Удалить');
+        const toggle = element('button', secondaryAction, template.active ? 'На паузу' : 'Возобновить');
+        const remove = element('button', deleteAction, 'Удалить');
         toggle.type = remove.type = 'button';
         const name = template.comment || template.category;
         toggle.setAttribute('aria-label', `${template.active ? 'На паузу' : 'Возобновить'}: ${name}`);
@@ -633,8 +635,8 @@
       meta.append(element('div', 'wrap-anywhere text-body font-extrabold tabular-nums', `${money.format(item.cents / 100)} ₸`), date);
       row.append(icon, info, meta);
       const actions = element('div', 'flex w-full flex-wrap justify-end gap-2');
-      const editButton = element('button', 'secondary-button', 'Изменить');
-      const deleteButton = element('button', 'secondary-button delete-button', 'Удалить');
+      const editButton = element('button', secondaryAction, 'Изменить');
+      const deleteButton = element('button', deleteAction, 'Удалить');
       editButton.type = deleteButton.type = 'button';
       editButton.addEventListener('click', () => beginEdit(item));
       deleteButton.addEventListener('click', () => beginDelete(item, deleteButton));
