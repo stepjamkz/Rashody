@@ -101,7 +101,7 @@
         </section>
       </section>
 
-      <section class="budget-card mt-6 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 [@media(max-width:600px)]:p-4" aria-labelledby="budget-heading">
+      <section class="mt-6 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 [@media(max-width:600px)]:p-4" aria-labelledby="budget-heading">
         <h2 id="budget-heading" class="m-0 text-title font-extrabold">Бюджет месяца</h2>
         <p id="budget-month" class="m-0 mt-2 mb-4 text-label text-on-surface-variant"></p>
         <dl class="m-0 pb-4 text-body [&>div]:mt-2 [&>div]:grid [&>div]:grid-cols-2 [&>div]:items-baseline [&>div]:gap-4 [&_dt]:text-on-surface-variant [&_dd]:m-0 [&_dd]:min-w-0 [&_dd]:wrap-anywhere [&_dd]:text-right [&_dd]:font-bold [&_dd]:tabular-nums">
@@ -111,16 +111,30 @@
         </dl>
         <p id="budget-warning" class="m-0 wrap-anywhere text-body font-bold text-on-surface-variant not-empty:mb-4 data-[overrun=true]:text-error" role="status"></p>
         <div id="budget-limits" class="grid grid-cols-2 gap-4 [@media(max-width:600px)]:grid-cols-1"></div>
-        <p id="budget-error" class="form-error" role="alert"></p>
+        <p id="budget-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-4" role="alert"></p>
       </section>
 
       <section class="mt-6 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 [@media(max-width:600px)]:p-4" aria-labelledby="form-heading">
         <div class="mb-6 flex items-center gap-2"><span class="grid size-10 place-items-center rounded-md bg-primary-container text-headline text-on-primary-container" aria-hidden="true">+</span><h2 id="form-heading" class="m-0 text-title font-extrabold">Добавить трату</h2></div>
         <form id="expense-form" novalidate>
-          <div class="form-grid">
-            <div class="field"><label for="amount">Сумма <span class="required">*</span></label><div class="amount-wrap"><input id="amount" name="amount" type="text" inputmode="decimal" placeholder="0,00" required autocomplete="off" aria-describedby="form-error" /><span>₸</span></div></div>
-            <div class="field"><label for="category">Категория <span class="required">*</span></label><select id="category" name="category" required><option value="Еда">Еда</option><option value="Транспорт">Транспорт</option><option value="Дом">Дом</option><option value="Другое">Другое</option></select></div>
-            <div class="field"><label for="date">Дата <span class="required">*</span></label><input id="date" name="date" type="date" required /></div>
+          <div class="grid grid-cols-3 gap-4 [@media(max-width:600px)]:grid-cols-2">
+            <div class="min-w-0">
+              <label for="amount" class="mb-2 block text-label font-bold text-on-surface-variant">Сумма <span class="font-normal">*</span></label>
+              <div class="relative">
+                <input id="amount" class="h-11 w-full min-w-0 rounded-sm border border-outline bg-surface-container-lowest ps-4 pe-8 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:bg-surface-container disabled:text-on-surface-variant aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" name="amount" type="text" inputmode="decimal" placeholder="0,00" required autocomplete="off" aria-describedby="form-error" />
+                <span class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-body text-on-surface-variant">₸</span>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <label for="category" class="mb-2 block text-label font-bold text-on-surface-variant">Категория <span class="font-normal">*</span></label>
+              <select id="category" class="h-11 w-full min-w-0 rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:bg-surface-container disabled:text-on-surface-variant aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" name="category" required>
+                <option value="Еда">Еда</option><option value="Транспорт">Транспорт</option><option value="Дом">Дом</option><option value="Другое">Другое</option>
+              </select>
+            </div>
+            <div class="min-w-0 [@media(max-width:600px)]:col-span-full">
+              <label for="date" class="mb-2 block text-label font-bold text-on-surface-variant">Дата <span class="font-normal">*</span></label>
+              <input id="date" class="h-11 w-full min-w-0 rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:bg-surface-container disabled:text-on-surface-variant aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" name="date" type="date" required aria-describedby="form-error" />
+            </div>
             <div class="period-field">
               <span id="period-label" class="period-label">Показать историю за период</span>
               <div id="period-buttons" class="period-buttons" role="group" aria-labelledby="period-label">
@@ -132,39 +146,51 @@
               </div>
               <p id="period-hint" class="period-hint" role="status">Все траты. Итог сверху — за текущий месяц.</p>
             </div>
-            <div class="field comment-field"><label for="comment">Комментарий <span class="optional">необязательно</span></label><input id="comment" name="comment" type="text" placeholder="Например, кофе по дороге на работу" maxlength="250" /></div>
-            <div class="autopay-settings">
-              <label class="autopay-toggle" for="autopay-enabled"><input id="autopay-enabled" type="checkbox" aria-controls="autopay-fields" />Автосписание каждый месяц</label>
-              <div id="autopay-fields" class="cards-grid" hidden>
-                <div class="field"><label for="autopay-day">День списания</label><input id="autopay-day" type="text" inputmode="numeric" placeholder="От 1 до 31" disabled aria-describedby="autopay-day-error" /><p id="autopay-day-error" class="form-error" aria-live="polite"></p></div>
-                <div class="field"><label for="autopay-card">Карта</label><select id="autopay-card" disabled aria-describedby="autopay-card-hint autopay-card-error"><option value="">Выберите карту</option></select><p id="autopay-card-hint" class="period-hint"></p><p id="autopay-card-error" class="form-error" aria-live="polite"></p></div>
+            <div class="col-span-full min-w-0">
+              <label for="comment" class="mb-2 block text-label font-bold text-on-surface-variant">Комментарий <span class="ms-2 font-normal">необязательно</span></label>
+              <input id="comment" class="h-11 w-full min-w-0 rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:bg-surface-container disabled:text-on-surface-variant aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" name="comment" type="text" placeholder="Например, кофе по дороге на работу" maxlength="250" />
+            </div>
+            <div class="col-span-full min-w-0">
+              <label class="flex min-h-11 cursor-pointer items-center gap-2 text-body text-on-surface" for="autopay-enabled"><input id="autopay-enabled" class="size-11 shrink-0 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" type="checkbox" aria-controls="autopay-fields" />Автосписание каждый месяц</label>
+              <div id="autopay-fields" class="grid grid-cols-2 gap-4 [@media(max-width:600px)]:grid-cols-1" hidden>
+                <div class="min-w-0">
+                  <label for="autopay-day" class="mb-2 block text-label font-bold text-on-surface-variant">День списания</label>
+                  <input id="autopay-day" class="h-11 w-full min-w-0 rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:bg-surface-container disabled:text-on-surface-variant aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" type="text" inputmode="numeric" placeholder="От 1 до 31" disabled aria-describedby="autopay-day-error" />
+                  <p id="autopay-day-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-2" aria-live="polite"></p>
+                </div>
+                <div class="min-w-0">
+                  <label for="autopay-card" class="mb-2 block text-label font-bold text-on-surface-variant">Карта</label>
+                  <select id="autopay-card" class="h-11 w-full min-w-0 rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:bg-surface-container disabled:text-on-surface-variant aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" disabled aria-describedby="autopay-card-hint autopay-card-error"><option value="">Выберите карту</option></select>
+                  <p id="autopay-card-hint" class="m-0 wrap-anywhere text-label text-on-surface-variant not-empty:mt-2"></p>
+                  <p id="autopay-card-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-2" aria-live="polite"></p>
+                </div>
               </div>
             </div>
           </div>
-          <p id="form-error" class="form-error" role="alert"></p>
-          <div class="form-footer"><span class="storage-note"><span aria-hidden="true">◈</span> Данные сохраняются в этом браузере</span><div class="form-actions"><button id="cancel-edit" class="secondary-button" type="button" hidden>Отмена</button><button id="submit-expense" type="submit">Добавить трату</button></div></div>
+          <p id="form-error" class="m-0 wrap-anywhere text-label text-error mt-4 not-empty:mb-4" role="alert"></p>
+          <div class="flex items-center justify-between gap-4 border-t border-outline-variant pt-4 [@media(max-width:600px)]:flex-col-reverse [@media(max-width:600px)]:items-stretch"><span class="text-label text-on-surface-variant [@media(max-width:600px)]:text-center"><span class="me-2" aria-hidden="true">◈</span> Данные сохраняются в этом браузере</span><div class="form-actions"><button id="cancel-edit" class="secondary-button" type="button" hidden>Отмена</button><button id="submit-expense" type="submit">Добавить трату</button></div></div>
         </form>
       </section>
 
-      <section class="cards-card mt-6 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 [@media(max-width:600px)]:p-4" aria-labelledby="cards-heading">
+      <section class="mt-6 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 [@media(max-width:600px)]:p-4" aria-labelledby="cards-heading">
         <h2 id="cards-heading" class="m-0 text-title font-extrabold">Карты</h2>
         <p id="cards-note" class="m-0 mt-2 mb-4 text-label text-on-surface-variant">Карта только для учёта. Деньги не списываются.</p>
         <form id="card-form" aria-describedby="cards-note" novalidate>
-          <div class="cards-grid">
-            <div class="field">
-              <label for="card-name">Название</label>
-              <input id="card-name" name="cardName" type="text" placeholder="Например, Kaspi Gold" required autocomplete="off" aria-describedby="card-name-error" />
-              <p id="card-name-error" class="form-error" aria-live="polite"></p>
+          <div class="grid grid-cols-2 gap-4 [@media(max-width:600px)]:grid-cols-1">
+            <div class="min-w-0">
+              <label for="card-name" class="mb-2 block text-label font-bold text-on-surface-variant">Название</label>
+              <input id="card-name" class="h-11 w-full min-w-0 rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:bg-surface-container disabled:text-on-surface-variant aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" name="cardName" type="text" placeholder="Например, Kaspi Gold" required autocomplete="off" aria-describedby="card-name-error" />
+              <p id="card-name-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-2" aria-live="polite"></p>
             </div>
-            <div class="field">
-              <label for="card-last-four">Последние 4 цифры</label>
-              <input id="card-last-four" name="cardLastFour" type="text" inputmode="numeric" placeholder="4521" required autocomplete="off" aria-describedby="card-digits-error" />
-              <p id="card-digits-error" class="form-error" aria-live="polite"></p>
+            <div class="min-w-0">
+              <label for="card-last-four" class="mb-2 block text-label font-bold text-on-surface-variant">Последние 4 цифры</label>
+              <input id="card-last-four" class="h-11 w-full min-w-0 rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:bg-surface-container disabled:text-on-surface-variant aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" name="cardLastFour" type="text" inputmode="numeric" placeholder="4521" required autocomplete="off" aria-describedby="card-digits-error" />
+              <p id="card-digits-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-2" aria-live="polite"></p>
             </div>
           </div>
-          <p id="cards-error" class="form-error" role="alert"></p>
-          <button type="submit">Сохранить карту</button>
-          <p id="cards-status" class="action-status" role="status"></p>
+          <p id="cards-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-4" role="alert"></p>
+          <button class="mt-4" type="submit">Сохранить карту</button>
+          <p id="cards-status" class="m-0 wrap-anywhere text-label text-primary not-empty:mt-2" role="status"></p>
         </form>
         <ul id="cards-list" class="m-0 mt-4 list-none p-0 [&>li]:border-t [&>li]:border-outline-variant [&>li]:py-4 [&>li]:wrap-anywhere [&>li]:text-body [&>li]:whitespace-pre-wrap" aria-label="Сохранённые карты"></ul>
         <p id="cards-empty" class="m-0 mt-2 mb-4 text-label text-on-surface-variant">Сохранённых карт пока нет</p>

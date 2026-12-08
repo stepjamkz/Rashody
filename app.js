@@ -69,11 +69,13 @@
       heading.className = 'm-0 mb-4 text-body font-bold';
       heading.textContent = category;
       const field = document.createElement('div');
-      field.className = 'field';
+      field.className = 'min-w-0';
       const label = document.createElement('label');
+      label.className = 'mb-2 block text-label font-bold text-on-surface-variant';
       label.htmlFor = `budget-limit-${index}`;
       label.textContent = 'Лимит, ₸';
       const input = document.createElement('input');
+      input.className = 'h-11 w-full min-w-0 rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:bg-surface-container disabled:text-on-surface-variant aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error';
       input.id = label.htmlFor;
       input.type = 'text';
       input.inputMode = 'numeric';
@@ -83,10 +85,10 @@
       input.setAttribute('aria-describedby', `budget-limit-error-${index}`);
       const message = document.createElement('p');
       message.id = `budget-limit-error-${index}`;
-      message.className = 'form-error wrap-anywhere empty:m-0!';
+      message.className = 'm-0 wrap-anywhere text-label text-error not-empty:mt-2';
       message.setAttribute('aria-live', 'polite');
       const status = document.createElement('p');
-      status.className = 'action-status wrap-anywhere empty:m-0';
+      status.className = 'm-0 wrap-anywhere text-label text-primary not-empty:mt-2';
       status.setAttribute('role', 'status');
       const button = document.createElement('button');
       button.className = 'mt-4 min-w-11';
@@ -184,6 +186,12 @@
     return a && b && ['id', 'cents', 'category', 'date', 'comment', 'createdAt', 'templateId', 'cardId', 'cardLabel', 'autopayMonth'].every(key => a[key] === b[key]);
   }
 
+  function clearExpenseError() {
+    error.textContent = '';
+    amountInput.setAttribute('aria-invalid', 'false');
+    dateInput.setAttribute('aria-invalid', 'false');
+  }
+
   function resetEditor() {
     editing = null;
     editingTemplate = null;
@@ -197,7 +205,7 @@
     document.querySelector('#form-heading').textContent = 'Добавить трату';
     document.querySelector('#submit-expense').textContent = 'Добавить трату';
     document.querySelector('#cancel-edit').hidden = true;
-    error.textContent = '';
+    clearExpenseError();
   }
 
   function beginEdit(item) {
@@ -228,7 +236,7 @@
     document.querySelector('#form-heading').textContent = 'Изменить трату';
     document.querySelector('#submit-expense').textContent = 'Сохранить';
     document.querySelector('#cancel-edit').hidden = false;
-    error.textContent = '';
+    clearExpenseError();
     amountInput.focus();
   }
 
@@ -688,7 +696,7 @@
   form.addEventListener('submit', event => {
     event.preventDefault();
     withStorageLock(() => {
-    error.textContent = '';
+    clearExpenseError();
     clearAutopayErrors();
     if (!storageReadable) {
       error.textContent = 'Не удалось прочитать сохранённые траты. Проверьте хранилище и обновите страницу: прежние данные не перезаписаны.';
@@ -699,16 +707,19 @@
     const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
     if (!/^\d+(\.\d{1,2})?$/.test(raw) || !Number.isSafeInteger(cents) || cents <= 0 || cents > 999999999999) {
       error.textContent = 'Введите сумму от 0,01 до 9 999 999 999,99, не более двух знаков после запятой.';
+      amountInput.setAttribute('aria-invalid', 'true');
       amountInput.focus();
       return;
     }
     if (autopayEnabled.checked && cents % 100 !== 0) {
       error.textContent = 'Для автосписания введите сумму в целых тенге.';
+      amountInput.setAttribute('aria-invalid', 'true');
       amountInput.focus();
       return;
     }
     if (!validDate(dateInput.value)) {
       error.textContent = 'Укажите корректную дату.';
+      dateInput.setAttribute('aria-invalid', 'true');
       dateInput.focus();
       return;
     }
