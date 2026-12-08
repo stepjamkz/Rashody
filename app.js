@@ -3,7 +3,6 @@
 
   const STORAGE_KEY = 'rashody.expenses.v1';
   const categories = { 'Еда': ['♧', 'food'], 'Транспорт': ['↗', 'transport'], 'Дом': ['⌂', 'home'], 'Другое': ['◇', 'other'] };
-  const categoryColors = { 'Еда': '#1B4332', 'Транспорт': '#B08D57', 'Дом': '#4A4E48', 'Другое': '#A65D46' };
   const form = document.querySelector('#expense-form');
   const amountInput = document.querySelector('#amount');
   const dateInput = document.querySelector('#date');
@@ -64,9 +63,10 @@
     const container = document.querySelector('#budget-limits');
     Object.keys(defaultLimits).forEach((category, index) => {
       const limitForm = document.createElement('form');
-      limitForm.className = 'budget-limit';
+      limitForm.className = 'min-w-0 border-t border-outline-variant pt-4';
       limitForm.noValidate = true;
       const heading = document.createElement('h3');
+      heading.className = 'm-0 mb-4 text-body font-bold';
       heading.textContent = category;
       const field = document.createElement('div');
       field.className = 'field';
@@ -83,23 +83,24 @@
       input.setAttribute('aria-describedby', `budget-limit-error-${index}`);
       const message = document.createElement('p');
       message.id = `budget-limit-error-${index}`;
-      message.className = 'form-error';
+      message.className = 'form-error wrap-anywhere empty:m-0!';
       message.setAttribute('aria-live', 'polite');
       const status = document.createElement('p');
-      status.className = 'action-status';
+      status.className = 'action-status wrap-anywhere empty:m-0';
       status.setAttribute('role', 'status');
       const button = document.createElement('button');
+      button.className = 'mt-4 min-w-11';
       button.type = 'submit';
       button.textContent = 'Сохранить';
       field.append(label, input, message);
       limitForm.append(heading, field, button, status);
-      const figures = element('dl', 'budget-figures');
+      const figures = element('dl', 'm-0 mt-4 text-body [&_dt]:text-on-surface-variant [&_dd]:m-0 [&_dd]:min-w-0 [&_dd]:wrap-anywhere [&_dd]:text-right [&_dd]:font-bold [&_dd]:tabular-nums');
       const spent = element('dd', '');
       const remaining = element('dd', '');
-      const warning = element('p', 'budget-warning');
+      const warning = element('p', 'm-0 wrap-anywhere text-body font-bold text-on-surface-variant not-empty:mt-2 data-[overrun=true]:text-error');
       warning.setAttribute('role', 'status');
       for (const [label, value] of [['Потрачено', spent], ['Осталось', remaining]]) {
-        const pair = element('div', '');
+        const pair = element('div', 'mt-2 flex items-baseline justify-between gap-4');
         pair.append(element('dt', '', label), value);
         figures.append(pair);
       }
@@ -140,7 +141,7 @@
       remainingNode.textContent = format(remaining);
       warningNode.textContent = remaining < 0n ? `Перерасход: ${format(-remaining)}`
         : remaining === 0n ? 'Лимит исчерпан' : '';
-      warningNode.className = remaining < 0n ? 'budget-warning budget-overrun' : 'budget-warning';
+      warningNode.setAttribute('data-overrun', String(remaining < 0n));
     };
     for (const [category, nodes] of budgetIndicators) {
       // Sum legacy fractional amounts exactly before rounding to whole tenge.
@@ -369,9 +370,9 @@
       templateButtons.clear();
       for (const template of templates) {
         const row = element('li', '');
-        row.append(element('p', 'autopay-title', template.comment || template.category),
-          element('p', 'autopay-details', `${formatCents(BigInt(template.cents))} · ${template.category}\nКаждый месяц, день ${template.day}\n${template.cardLabel}${template.active ? '' : '\nНа паузе'}`));
-        const actions = element('div', 'autopay-actions');
+        row.append(element('p', 'm-0 text-body font-bold', template.comment || template.category),
+          element('p', 'm-0 mt-2 text-label text-on-surface-variant', `${formatCents(BigInt(template.cents))} · ${template.category}\nКаждый месяц, день ${template.day}\n${template.cardLabel}${template.active ? '' : '\nНа паузе'}`));
+        const actions = element('div', 'mt-4 flex flex-wrap gap-2');
         const toggle = element('button', 'secondary-button', template.active ? 'На паузу' : 'Возобновить');
         const remove = element('button', 'secondary-button delete-button', 'Удалить');
         toggle.type = remove.type = 'button';
@@ -535,8 +536,9 @@
     for (const item of visible) sums[item.category] += BigInt(item.cents);
     const total = Object.values(sums).reduce((sum, cents) => sum + cents, 0n);
     const amount = formatCents(total);
-    document.querySelector('#category-total').textContent = amount;
-    document.querySelector('#category-total').className = amount.length > 16 ? 'category-total-long' : '';
+    const totalNode = document.querySelector('#category-total');
+    totalNode.textContent = amount;
+    totalNode.setAttribute('data-long', String(amount.length > 16));
     document.querySelector('#category-period').textContent = periodLabel;
     document.querySelector('#category-empty').hidden = total !== 0n;
     document.querySelector('#category-chart-svg').setAttribute('aria-label', `Расходы по категориям. ${periodLabel}. Всего ${amount}. Подробные суммы и доли — в списке.`);
@@ -545,25 +547,26 @@
     list.replaceChildren();
     segments.replaceChildren();
     let offset = 0;
-    for (const category of Object.keys(categories)) {
+    for (const [category, [, color]] of Object.entries(categories)) {
       const cents = sums[category];
+      const colorToken = `var(--color-category-${color})`;
       // Round labels in tenths of a percent; segment geometry uses unrounded ratios.
       const tenths = total ? (cents * 1000n + total / 2n) / total : 0n;
       const percent = `${tenths / 10n},${tenths % 10n}%`;
-      const row = element('li', 'category-total-row');
-      const name = element('span', 'category-name');
-      const marker = element('span', 'category-marker');
-      marker.style.backgroundColor = categoryColors[category];
+      const row = element('li', 'flex min-h-7 items-center justify-between gap-2 border-b border-outline-variant last:border-b-0');
+      const name = element('span', 'flex min-w-0 items-center gap-2 wrap-anywhere text-body');
+      const marker = element('span', 'inline-block size-2.5 shrink-0 rounded-full');
+      marker.style.backgroundColor = colorToken;
       marker.setAttribute('aria-hidden', 'true');
       name.append(marker, element('span', '', category));
-      const values = element('div', 'category-values');
-      values.append(element('span', 'category-sum', formatCents(cents)), element('span', 'category-percent', percent));
+      const values = element('div', 'flex min-w-0 max-w-[65%] flex-wrap items-baseline justify-end gap-x-2 wrap-anywhere text-right tabular-nums');
+      values.append(element('span', 'min-w-0 text-body font-bold', formatCents(cents)), element('span', 'text-label text-on-surface-variant', percent));
       row.append(name, values);
       list.append(row);
       if (!cents) continue;
       const share = Number(cents) / Number(total) * 100;
       const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      const attributes = { cx: 120, cy: 120, r: 96, fill: 'none', stroke: categoryColors[category], 'stroke-width': 24, pathLength: 100,
+      const attributes = { cx: 120, cy: 120, r: 96, fill: 'none', stroke: colorToken, 'stroke-width': 24, pathLength: 100,
         'stroke-dasharray': `${share} ${100 - share}`, 'stroke-dashoffset': -offset };
       for (const [key, value] of Object.entries(attributes)) circle.setAttribute(key, String(value));
       segments.append(circle);
@@ -596,30 +599,32 @@
     const list = document.querySelector('#expense-list');
     list.replaceChildren();
     if (!visible.length) {
-      const empty = element('div', 'empty-state');
-      const icon = element('div', 'empty-icon', '↗');
+      const empty = element('div', 'px-4 py-8 text-center');
+      const icon = element('div', 'mx-auto mb-4 grid size-11 place-items-center rounded-md bg-primary-container text-headline text-on-primary-container', '↗');
       icon.setAttribute('aria-hidden', 'true');
-      empty.append(icon, element('h3', '', expenses.length ? 'За этот период трат нет' : 'Здесь начнётся ваша история'), element('p', '', expenses.length ? 'Выберите другой период или всё время.' : 'Добавьте первую трату — она появится в этом списке.'));
+      empty.append(icon, element('h3', 'm-0 mb-2 text-body font-bold', expenses.length ? 'За этот период трат нет' : 'Здесь начнётся ваша история'), element('p', 'm-0 text-label text-on-surface-variant', expenses.length ? 'Выберите другой период или всё время.' : 'Добавьте первую трату — она появится в этом списке.'));
       list.append(empty);
       return;
     }
     const fragment = document.createDocumentFragment();
     [...visible].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).forEach(item => {
-      const row = element('article', 'expense-row');
+      const row = element('article', 'flex flex-wrap items-center gap-4 border-b border-outline-variant px-6 py-4 last:border-b-0 [@media(max-width:600px)]:gap-2 [@media(max-width:600px)]:px-4');
       const [symbol, color] = categories[item.category];
-      const icon = element('span', `category-icon ${color}`, symbol);
+      const icon = element('span', 'grid size-10 shrink-0 place-items-center rounded-md bg-surface-container text-title font-bold', symbol);
+      icon.style.color = `var(--color-category-${color})`;
       icon.setAttribute('aria-hidden', 'true');
-      const info = element('div', 'expense-info');
-      info.append(element('div', 'expense-category', item.category));
-      if (item.comment) info.append(element('div', 'expense-comment', item.comment));
-      if (item.automatic) info.append(element('div', 'expense-comment', 'Автосписание'));
-      if (item.cardLabel) info.append(element('div', 'expense-comment', item.cardLabel));
-      const meta = element('div', 'expense-meta');
-      const date = element('time', 'expense-date', dateFormatter.format(new Date(`${item.date}T12:00:00`)));
+      const info = element('div', 'min-w-0 flex-1');
+      info.append(element('div', 'wrap-anywhere text-body font-bold', item.category));
+      const detailClass = 'mt-2 wrap-anywhere text-label whitespace-pre-wrap text-on-surface-variant';
+      if (item.comment) info.append(element('div', detailClass, item.comment));
+      if (item.automatic) info.append(element('div', detailClass, 'Автосписание'));
+      if (item.cardLabel) info.append(element('div', detailClass, item.cardLabel));
+      const meta = element('div', 'max-w-[50%] shrink-0 text-right');
+      const date = element('time', 'mt-2 block text-label text-on-surface-variant', dateFormatter.format(new Date(`${item.date}T12:00:00`)));
       date.dateTime = item.date;
-      meta.append(element('div', 'expense-amount', `${money.format(item.cents / 100)} ₸`), date);
+      meta.append(element('div', 'wrap-anywhere text-body font-extrabold tabular-nums', `${money.format(item.cents / 100)} ₸`), date);
       row.append(icon, info, meta);
-      const actions = element('div', 'expense-actions');
+      const actions = element('div', 'flex w-full flex-wrap justify-end gap-2');
       const editButton = element('button', 'secondary-button', 'Изменить');
       const deleteButton = element('button', 'secondary-button delete-button', 'Удалить');
       editButton.type = deleteButton.type = 'button';

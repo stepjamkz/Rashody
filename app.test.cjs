@@ -590,10 +590,10 @@ test('category totals match 19500 example, fixed palette, and exact segment prop
   app.submit('12000', undefined, 'Дом');
   assert.equal(app.get('#category-total').textContent.replace(/\s/g, ' '), '19 500 ₸');
   assert.deepEqual(categoryRows(app), [
-    { name: 'Еда', color: '#1B4332', amount: '5 000 ₸', percent: '25,6%' },
-    { name: 'Транспорт', color: '#B08D57', amount: '2 500 ₸', percent: '12,8%' },
-    { name: 'Дом', color: '#4A4E48', amount: '12 000 ₸', percent: '61,5%' },
-    { name: 'Другое', color: '#A65D46', amount: '0 ₸', percent: '0,0%' },
+    { name: 'Еда', color: 'var(--color-category-food)', amount: '5 000 ₸', percent: '25,6%' },
+    { name: 'Транспорт', color: 'var(--color-category-transport)', amount: '2 500 ₸', percent: '12,8%' },
+    { name: 'Дом', color: 'var(--color-category-home)', amount: '12 000 ₸', percent: '61,5%' },
+    { name: 'Другое', color: 'var(--color-category-other)', amount: '0 ₸', percent: '0,0%' },
   ]);
   const segments = app.get('#category-segments').children;
   assert.equal(segments.length, 3);
@@ -601,7 +601,7 @@ test('category totals match 19500 example, fixed palette, and exact segment prop
   assert.ok(Math.abs(shares.reduce((a, b) => a + b, 0) - 100) < 1e-10);
   assert.ok(Math.abs(shares[0] - 5000 / 19500 * 100) < 1e-10);
   assert.notEqual(shares[0], 25.6);
-  assert.equal(segments[1].attributes.stroke, '#B08D57');
+  assert.deepEqual(segments.map(segment => segment.attributes.stroke), categoryRows(app).slice(0, 3).map(row => row.color));
   assert.equal(app.get('#category-empty').hidden, true);
   assert.equal(setup(app.read()).get('#category-total').textContent, app.get('#category-total').textContent);
 });
@@ -638,7 +638,7 @@ test('empty categories, a full circle and rounding thirds are safe', () => {
   assert.ok(categoryRows(app).every(row => row.amount === '0 ₸' && row.percent === '0,0%'));
   app.submit('2000', undefined, 'Другое');
   const circle = app.get('#category-segments').children[0];
-  assert.equal(circle.attributes.stroke, '#A65D46');
+  assert.equal(circle.attributes.stroke, 'var(--color-category-other)');
   assert.equal(circle.attributes['stroke-dasharray'], '100 0');
   assert.equal(categoryRows(app)[3].percent, '100,0%');
   const thirds = setup();
@@ -665,7 +665,7 @@ test('category calculations preserve cents and large totals beyond safe Number s
   const saved = [1, 2].map(id => ({ id: String(id), cents: Number.MAX_SAFE_INTEGER, category: 'Дом', date: '2026-11-25', comment: '', createdAt: id }));
   const app = setup(saved);
   assert.equal(app.get('#category-total').textContent.replace(/\s/g, ' '), '180 143 985 094 819,82 ₸');
-  assert.equal(app.get('#category-total').className, 'category-total-long');
+  assert.equal(app.get('#category-total').attributes['data-long'], 'true');
   assert.equal(categoryRows(app)[2].percent, '100,0%');
   assert.equal(app.get('#category-segments').children[0].attributes['stroke-dasharray'], '100 0');
   const decimals = setup(); decimals.submit('0,10'); decimals.submit('0,20');

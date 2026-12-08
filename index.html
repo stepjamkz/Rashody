@@ -27,6 +27,10 @@
         --color-error-container: #ffdad6;
         --color-on-error-container: #410002;
         --color-scrim: #000000;
+        --color-category-food: #7c203a;
+        --color-category-transport: #705515;
+        --color-category-home: #52538b;
+        --color-category-other: #316750;
 
         --font-app: Manrope, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         --text-display: 39px;
@@ -73,45 +77,45 @@
         <h1 class="m-0 max-w-[720px] text-balance text-display [@media(max-width:600px)]:text-display-small motion-safe:animate-heading-appear">Ваши расходы <span class="text-primary">под вашим контролем</span></h1>
       </header>
 
-      <section class="month-card" aria-labelledby="month-heading">
-        <div class="month-summary">
-          <div>
-            <p id="month-heading" class="month-label">Расходы за текущий месяц</p>
-            <p id="month-total" class="month-total">0 ₸</p>
-            <p id="month-count" class="month-count">Пока без трат</p>
+      <section class="grid grid-cols-[minmax(0,1fr)_minmax(0,149px)_minmax(0,1fr)] items-start gap-4 overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest px-8 py-4 shadow-level-1 [@media(max-width:600px)]:grid-cols-1 [@media(max-width:600px)]:gap-2 [@media(max-width:600px)]:px-4 [@media(max-width:600px)]:py-2" aria-labelledby="month-heading">
+        <div class="flex min-w-0 flex-col items-start gap-2 [@media(max-width:600px)]:grid [@media(max-width:600px)]:grid-cols-[minmax(0,1fr)_auto] [@media(max-width:600px)]:gap-x-4">
+          <div class="min-w-0">
+            <p id="month-heading" class="m-0 mb-2 text-label font-semibold text-primary">Расходы за текущий месяц</p>
+            <p id="month-total" class="m-0 wrap-anywhere text-display text-primary [@media(max-width:600px)]:text-display-small">0 ₸</p>
+            <p id="month-count" class="m-0 mt-2 text-label text-on-surface-variant">Пока без трат</p>
           </div>
-          <span id="current-month" class="month-badge"></span>
+          <span id="current-month" class="inline-flex min-h-7 items-center justify-self-end rounded-xl border border-outline-variant bg-primary-container px-2 text-label whitespace-nowrap text-on-primary-container capitalize"></span>
         </div>
-        <div class="category-chart">
-          <svg id="category-chart-svg" viewBox="0 0 240 240" role="img" aria-label="Расходы по категориям">
-            <circle cx="120" cy="120" r="96" fill="none" stroke="#E2D9C8" stroke-width="24" />
+        <div class="relative w-full max-w-[149px] place-self-center [@media(max-width:600px)]:max-w-[124px]">
+          <svg id="category-chart-svg" class="block h-auto w-full" viewBox="0 0 240 240" role="img" aria-label="Расходы по категориям">
+            <circle class="stroke-outline-variant" cx="120" cy="120" r="96" fill="none" stroke-width="24" />
             <g id="category-segments" transform="rotate(-90 120 120)"></g>
           </svg>
-          <div class="category-center"><span>Всего за период</span><strong id="category-total">0 ₸</strong></div>
+          <div class="absolute top-1/2 left-1/2 w-3/5 -translate-x-1/2 -translate-y-1/2 wrap-anywhere text-center"><span class="block text-label text-on-surface-variant">Всего за период</span><strong id="category-total" class="block text-title font-bold tabular-nums [@media(max-width:600px)]:text-body data-[long=true]:text-label">0 ₸</strong></div>
         </div>
-        <section class="category-summary" aria-labelledby="category-heading">
-          <h2 id="category-heading">Итоги по категориям</h2>
-          <p id="category-period" class="category-period">Всё время</p>
-          <ul id="category-totals" class="category-totals"></ul>
-          <p id="category-empty" class="category-empty">За выбранный период трат нет</p>
+        <section class="min-w-0" aria-labelledby="category-heading">
+          <h2 id="category-heading" class="m-0 text-title font-extrabold">Итоги по категориям</h2>
+          <p id="category-period" class="m-0 text-label text-on-surface-variant">Всё время</p>
+          <ul id="category-totals" class="m-0 mt-2 min-w-0 list-none p-0"></ul>
+          <p id="category-empty" class="m-0 mt-2 text-label text-on-surface-variant">За выбранный период трат нет</p>
         </section>
       </section>
 
-      <section class="form-card budget-card" aria-labelledby="budget-heading">
-        <h2 id="budget-heading">Бюджет месяца</h2>
-        <p id="budget-month" class="category-period"></p>
-        <dl class="budget-figures budget-summary">
+      <section class="budget-card mt-6 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 [@media(max-width:600px)]:p-4" aria-labelledby="budget-heading">
+        <h2 id="budget-heading" class="m-0 text-title font-extrabold">Бюджет месяца</h2>
+        <p id="budget-month" class="m-0 mt-2 mb-4 text-label text-on-surface-variant"></p>
+        <dl class="m-0 pb-4 text-body [&>div]:mt-2 [&>div]:grid [&>div]:grid-cols-2 [&>div]:items-baseline [&>div]:gap-4 [&_dt]:text-on-surface-variant [&_dd]:m-0 [&_dd]:min-w-0 [&_dd]:wrap-anywhere [&_dd]:text-right [&_dd]:font-bold [&_dd]:tabular-nums">
           <div><dt>Общий бюджет</dt><dd id="budget-total">0 ₸</dd></div>
           <div><dt>Потрачено за месяц</dt><dd id="budget-spent">0 ₸</dd></div>
           <div><dt>Осталось</dt><dd id="budget-remaining">0 ₸</dd></div>
         </dl>
-        <p id="budget-warning" class="budget-warning" role="status"></p>
-        <div id="budget-limits" class="budget-limits"></div>
+        <p id="budget-warning" class="m-0 wrap-anywhere text-body font-bold text-on-surface-variant not-empty:mb-4 data-[overrun=true]:text-error" role="status"></p>
+        <div id="budget-limits" class="grid grid-cols-2 gap-4 [@media(max-width:600px)]:grid-cols-1"></div>
         <p id="budget-error" class="form-error" role="alert"></p>
       </section>
 
-      <section class="form-card" aria-labelledby="form-heading">
-        <div class="section-heading"><span class="section-icon" aria-hidden="true">+</span><h2 id="form-heading">Добавить трату</h2></div>
+      <section class="mt-6 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 [@media(max-width:600px)]:p-4" aria-labelledby="form-heading">
+        <div class="mb-6 flex items-center gap-2"><span class="grid size-10 place-items-center rounded-md bg-primary-container text-headline text-on-primary-container" aria-hidden="true">+</span><h2 id="form-heading" class="m-0 text-title font-extrabold">Добавить трату</h2></div>
         <form id="expense-form" novalidate>
           <div class="form-grid">
             <div class="field"><label for="amount">Сумма <span class="required">*</span></label><div class="amount-wrap"><input id="amount" name="amount" type="text" inputmode="decimal" placeholder="0,00" required autocomplete="off" aria-describedby="form-error" /><span>₸</span></div></div>
@@ -142,9 +146,9 @@
         </form>
       </section>
 
-      <section class="form-card cards-card" aria-labelledby="cards-heading">
-        <h2 id="cards-heading">Карты</h2>
-        <p id="cards-note" class="cards-note">Карта только для учёта. Деньги не списываются.</p>
+      <section class="cards-card mt-6 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 [@media(max-width:600px)]:p-4" aria-labelledby="cards-heading">
+        <h2 id="cards-heading" class="m-0 text-title font-extrabold">Карты</h2>
+        <p id="cards-note" class="m-0 mt-2 mb-4 text-label text-on-surface-variant">Карта только для учёта. Деньги не списываются.</p>
         <form id="card-form" aria-describedby="cards-note" novalidate>
           <div class="cards-grid">
             <div class="field">
@@ -162,21 +166,21 @@
           <button type="submit">Сохранить карту</button>
           <p id="cards-status" class="action-status" role="status"></p>
         </form>
-        <ul id="cards-list" class="cards-list" aria-label="Сохранённые карты"></ul>
-        <p id="cards-empty" class="cards-note">Сохранённых карт пока нет</p>
+        <ul id="cards-list" class="m-0 mt-4 list-none p-0 [&>li]:border-t [&>li]:border-outline-variant [&>li]:py-4 [&>li]:wrap-anywhere [&>li]:text-body [&>li]:whitespace-pre-wrap" aria-label="Сохранённые карты"></ul>
+        <p id="cards-empty" class="m-0 mt-2 mb-4 text-label text-on-surface-variant">Сохранённых карт пока нет</p>
       </section>
 
-      <section class="form-card" aria-labelledby="autopay-heading">
-        <h2 id="autopay-heading" tabindex="-1">Регулярные автосписания</h2>
+      <section class="mt-6 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 [@media(max-width:600px)]:p-4" aria-labelledby="autopay-heading">
+        <h2 id="autopay-heading" class="m-0 text-title font-extrabold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary" tabindex="-1">Регулярные автосписания</h2>
         <p id="autopay-error" class="form-error" role="alert"></p>
-        <ul id="autopay-list" class="autopay-list"></ul>
-        <p id="autopay-empty" class="cards-note">Регулярных автосписаний пока нет</p>
+        <ul id="autopay-list" class="m-0 mt-4 list-none p-0 [&>li]:border-t [&>li]:border-outline-variant [&>li]:py-4 [&>li]:wrap-anywhere [&>li]:whitespace-pre-wrap"></ul>
+        <p id="autopay-empty" class="m-0 mt-2 mb-4 text-label text-on-surface-variant">Регулярных автосписаний пока нет</p>
         <p id="autopay-status" class="action-status" role="status"></p>
       </section>
 
-      <section class="expenses-section" aria-labelledby="expenses-heading">
-        <div class="list-heading"><div><h2 id="expenses-heading" tabindex="-1">История трат <span id="expense-count" class="count-badge">0</span></h2><p>Всё, что вы записали, в одном месте.</p></div><span class="sort-note">↓ Сначала новые</span></div>
-        <div id="expense-list" class="expense-list"></div>
+      <section class="mt-8" aria-labelledby="expenses-heading">
+        <div class="mb-4 flex items-center justify-between gap-2"><div><h2 id="expenses-heading" class="m-0 flex flex-wrap items-center gap-2 text-title font-extrabold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary" tabindex="-1">История трат <span id="expense-count" class="inline-flex min-h-6 items-center rounded-sm bg-secondary-container px-2 text-label font-semibold text-on-secondary-container">0</span></h2><p class="m-0 mt-2 text-label text-on-surface-variant">Всё, что вы записали, в одном месте.</p></div><span class="text-right text-label text-on-surface-variant">↓ Сначала новые</span></div>
+        <div id="expense-list" class="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest shadow-level-1"></div>
       </section>
       <p id="status" class="action-status" role="status" aria-live="polite"></p>
       <footer class="page-footer">Больше ясности. Меньше забот.</footer>
