@@ -1,18 +1,76 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="bg-surface font-app text-on-surface scheme-light [font-synthesis:none]">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f4ef" />
+    <meta name="theme-color" content="#fff8f9" />
     <title>Расходы — личный учёт</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme static {
+        --color-primary: #7c203a;
+        --color-on-primary: #ffffff;
+        --color-primary-container: #ffd9e1;
+        --color-on-primary-container: #400015;
+        --color-secondary-container: #f7dbe2;
+        --color-on-secondary-container: #2b151c;
+        --color-surface: #fff8f9;
+        --color-on-surface: #241a1d;
+        --color-surface-container-lowest: #ffffff;
+        --color-surface-container: #f8e9ed;
+        --color-on-surface-variant: #5b424a;
+        --color-outline: #80656e;
+        --color-outline-variant: #dcc1c9;
+        --color-error: #ba1a1a;
+        --color-on-error: #ffffff;
+        --color-error-container: #ffdad6;
+        --color-on-error-container: #410002;
+        --color-scrim: #000000;
+
+        --font-app: Manrope, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --text-display: 39px;
+        --text-display--line-height: 1.24;
+        --text-display--letter-spacing: -1.5px;
+        --text-display--font-weight: 800;
+        --text-display-small: 32px;
+        --text-display-small--line-height: 1.24;
+        --text-display-small--letter-spacing: -1.5px;
+        --text-display-small--font-weight: 800;
+        --text-headline: 24px;
+        --text-headline--line-height: 32px;
+        --text-title: 16px;
+        --text-title--line-height: 24px;
+        --text-body: 14px;
+        --text-body--line-height: 20px;
+        --text-label: 12px;
+        --text-label--line-height: 16px;
+
+        --radius-xs: 4px;
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-xl: 28px;
+        --shadow-level-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+        --shadow-level-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+        --shadow-level-3: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);
+        --shadow-level-4: 0 2px 3px rgb(0 0 0 / 0.3), 0 6px 10px 4px rgb(0 0 0 / 0.15);
+        --shadow-level-5: 0 4px 4px rgb(0 0 0 / 0.3), 0 8px 12px 6px rgb(0 0 0 / 0.15);
+
+        --animate-heading-appear: heading-appear 700ms ease-out;
+
+        @keyframes heading-appear {
+          from { opacity: 0; transform: translateY(6px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      }
+    </style>
     <script src="app.js" defer></script>
   </head>
   <body>
     <main class="app">
-      <header class="intro">
-        <h1>Ваши расходы <span>под вашим контролем</span></h1>
+      <header class="pb-6 [@media(max-width:600px)]:pb-5">
+        <h1 class="m-0 max-w-[720px] text-balance text-display [@media(max-width:600px)]:text-display-small motion-safe:animate-heading-appear">Ваши расходы <span class="text-primary">под вашим контролем</span></h1>
       </header>
 
       <section class="month-card" aria-labelledby="month-heading">
