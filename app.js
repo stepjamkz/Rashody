@@ -1,3 +1,4 @@
+// Запускает страницу учёта расходов и подключает обработчики событий.
 (() => {
   const secondaryAction = 'action-button border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container';
   const deleteAction = 'action-button border-error bg-surface-container-lowest text-error enabled:hover:bg-error-container enabled:hover:text-on-error-container';
@@ -54,6 +55,7 @@
   let budgetLimits = { ...defaultLimits };
   const budgetIndicators = new Map();
 
+  // Применяет новые лимиты и обновляет поля без незавершённых правок.
   function applyBudgetLimits(updated) {
     for (const [category, nodes] of budgetIndicators) {
       const previous = budgetMoney.format(budgetLimits[category]).replace(/\u00a0/g, ' ');
@@ -67,30 +69,36 @@
     document.querySelector('#budget-error').textContent = '';
   }
 
+  // Заново читает лимиты из хранилища и показывает ошибку при сбое.
   function refreshBudgetLimits() {
     try { applyBudgetLimits(readBudgetLimits()); } catch {
       document.querySelector('#budget-error').textContent = 'Не удалось обновить лимиты. Показаны последние доступные значения. Попробуйте вернуться на вкладку ещё раз.';
     }
   }
 
+  // Проверяет, что лимит задан целым числом в допустимом диапазоне.
   function validLimit(value) {
     return Number.isSafeInteger(value) && value >= 0 && value <= 9999999999;
   }
 
+  // Читает сохранённые лимиты и дополняет их значениями по умолчанию.
   function readBudgetLimits() {
     const saved = JSON.parse(localStorage.getItem(BUDGET_KEY) || '{}');
     if (!saved || typeof saved !== 'object' || Array.isArray(saved) ||
+        // Ищет неизвестную категорию или недопустимый лимит.
         Object.entries(saved).some(([category, value]) => !Object.hasOwn(defaultLimits, category) || !validLimit(value))) {
       throw new Error('Invalid budget limits');
     }
     return { ...defaultLimits, ...saved };
   }
 
+  // Загружает лимиты и создаёт формы по категориям.
   function initBudgetLimits() {
     try { budgetLimits = readBudgetLimits(); } catch {
       document.querySelector('#budget-error').textContent = 'Не удалось прочитать лимиты. Показаны базовые значения. Сохранённые настройки не изменены.';
     }
     const container = document.querySelector('#budget-limits');
+    // Создаёт форму лимита и показатели для одной категории.
     Object.keys(defaultLimits).forEach((category, index) => {
       const limitForm = document.createElement('form');
       limitForm.className = 'min-w-0 border-t border-outline-variant pt-4';
@@ -138,6 +146,7 @@
       }
       limitForm.append(figures, warning);
       budgetIndicators.set(category, { spent, remaining, warning, input, message, status });
+      // Проверяет и сохраняет лимит категории при отправке формы.
       limitForm.addEventListener('submit', event => {
         event.preventDefault();
         status.textContent = '';
@@ -164,11 +173,16 @@
     });
   }
 
+  // Обновляет месячные показатели лимитов.
+  // По умолчанию отбирает траты текущего месяца.
   function renderBudgetCategories(monthly = expenses.filter(item => item.date.startsWith(localDate().slice(0, 7)))) {
+    // Задаёт нулевую сумму для каждой категории.
     const sums = Object.fromEntries(Object.keys(defaultLimits).map(category => [category, 0n]));
     for (const item of monthly) sums[item.category] += BigInt(item.cents);
+    // Форматирует сумму в целых тенге со знаком минус при необходимости.
     const format = value => `${value < 0n ? '−' : ''}${budgetMoney.format(value < 0n ? -value : value).replace(/\u00a0/g, ' ')} ₸`;
     let totalSpent = 0n;
+    // Показывает остаток и предупреждение о достижении или превышении лимита.
     const showBalance = (remainingNode, warningNode, remaining) => {
       remainingNode.textContent = format(remaining);
       warningNode.textContent = remaining < 0n ? `Перерасход: ${format(-remaining)}`
@@ -183,6 +197,7 @@
       nodes.spent.textContent = format(spent);
       showBalance(nodes.remaining, nodes.warning, remaining);
     }
+    // Складывает лимиты всех категорий.
     const totalLimit = Object.values(budgetLimits).reduce((sum, value) => sum + BigInt(value), 0n);
     document.querySelector('#budget-total').textContent = format(totalLimit);
     document.querySelector('#budget-spent').textContent = format(totalSpent);
@@ -191,8 +206,10 @@
 
   // All expense/template writers share this lock across tabs, including file://.
   // Keep each read-modify-write operation inside the callback.
+  // Выполняет операцию с хранилищем под общей блокировкой вкладок, если она доступна.
   function withStorageLock(callback) {
     if (!globalThis.navigator?.locks) return callback();
+    // Показывает ошибку, если не удалось получить блокировку хранилища.
     return navigator.locks.request('rashody.expenses', callback).catch(() => {
       error.textContent = 'Не удалось получить доступ к хранилищу. Обновите страницу и попробуйте снова.';
     });
@@ -200,28 +217,37 @@
 
   // Legacy records get distinct identities without changing their amounts or timestamps.
   // Identities are persisted with the next successful user change.
+  // Читает и проверяет траты, отдавая приоритет сохранённому снимку при незавершённой записи.
   function readExpenses() {
     const saved = readAutopayState().pendingExpenses ?? JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     return expenseRecords(saved);
   }
 
+  // Проверяет записи и присваивает идентификаторы старым тратам.
   function expenseRecords(saved) {
     if (!Array.isArray(saved) || !saved.every(validExpense)) throw new Error('Invalid saved data');
+    // Добавляет идентификатор к записи, если у неё его ещё нет.
     const records = saved.map((item, index) => ({ ...item, id: item.id || `legacy:${index}:${JSON.stringify(item)}` }));
+    // Ищет запись с идентификатором, который не является строкой.
+    // Собирает идентификаторы записей для проверки уникальности.
     if (records.some(item => typeof item.id !== 'string') || new Set(records.map(item => item.id)).size !== records.length) throw new Error('Invalid identities');
     return records;
   }
 
+  // Сравнивает сохранённые поля двух записей о трате.
   function sameRecord(a, b) {
+    // Проверяет, совпадают ли значения каждого сравниваемого поля.
     return a && b && ['id', 'cents', 'category', 'date', 'comment', 'createdAt', 'templateId', 'cardId', 'cardLabel', 'autopayMonth'].every(key => a[key] === b[key]);
   }
 
+  // Убирает подсказку об ошибке и сбрасывает отметки об ошибках суммы и даты.
   function clearExpenseError() {
     error.textContent = '';
     amountInput.setAttribute('aria-invalid', 'false');
     dateInput.setAttribute('aria-invalid', 'false');
   }
 
+  // Возвращает форму в режим добавления траты.
   function resetEditor() {
     editing = null;
     editingTemplate = null;
@@ -238,6 +264,7 @@
     clearExpenseError();
   }
 
+  // Заполняет форму данными выбранной траты и её шаблона автосписания.
   function beginEdit(item) {
     if (editing) {
       error.textContent = 'Сначала сохраните текущие правки или нажмите «Отмена».';
@@ -246,6 +273,7 @@
     }
     let template;
     try {
+      // Находит шаблон, связанный с редактируемой тратой.
       template = readAutopayState().templates.find(template => template.id === item.templateId);
     } catch {
       error.textContent = 'Не удалось прочитать шаблоны. Прежние данные не перезаписаны.';
@@ -270,6 +298,7 @@
     amountInput.focus();
   }
 
+  // Сохраняет обновлённые траты и при необходимости шаблоны автосписаний.
   function persist(updated, messageNode, templates = null) {
     try {
       const state = readAutopayState();
@@ -294,9 +323,11 @@
     }
   }
 
+  // Читает актуальные траты и отклоняет действие, если выбранная запись уже изменилась.
   function latestRecords(snapshot, messageNode) {
     try {
       const latest = readExpenses();
+      // Находит актуальную версию выбранной записи по идентификатору.
       if (snapshot && !sameRecord(snapshot, latest.find(item => item.id === snapshot.id))) {
         expenses = latest;
         render();
@@ -310,6 +341,7 @@
     }
   }
 
+  // Открывает подтверждение удаления с данными выбранной траты.
   function beginDelete(item, opener) {
     deleting = { ...item };
     deleteOpener = opener;
@@ -318,22 +350,26 @@
     deleteDialog.showModal();
   }
 
+  // Возвращает местную дату в формате ГГГГ-ММ-ДД.
   function localDate(date = new Date()) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   }
 
+  // Проверяет формат даты и её наличие в календаре.
   function validDate(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     const parsed = new Date(`${value}T12:00:00`);
     return Number.isFinite(parsed.getTime()) && localDate(parsed) === value;
   }
 
+  // Проверяет сумму, категорию, дату, комментарий и время создания траты.
   function validExpense(item) {
     return item && Number.isSafeInteger(item.cents) && item.cents > 0 &&
       Object.hasOwn(categories, item.category) && validDate(item.date) &&
       typeof item.comment === 'string' && item.comment.length <= 250 && Number.isFinite(item.createdAt);
   }
 
+  // Создаёт элемент страницы с заданными классами и необязательным текстом.
   function element(tag, className, value) {
     const node = document.createElement(tag);
     node.className = className;
@@ -341,6 +377,7 @@
     return node;
   }
 
+  // Форматирует сумму из тиынов в тенге для показа на странице.
   function formatCents(cents) {
     const whole = new Intl.NumberFormat('ru-RU').format(cents / 100n);
     const fraction = cents % 100n;
@@ -362,14 +399,17 @@
   const templateButtons = new Map();
   let deletingTemplate = null;
 
+  // Проверяет, что строка содержит год и допустимый номер месяца.
   function validMonth(value) {
     return typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
   }
 
+  // Читает и проверяет шаблоны автосписаний и сохранённый снимок трат.
   function readAutopayState() {
     const raw = localStorage.getItem(AUTOPAY_KEY);
     if (raw === null) return { templates: [] };
     const state = JSON.parse(raw);
+    // Проверяет поля каждого сохранённого шаблона автосписания.
     if (!state || !Array.isArray(state.templates) || !state.templates.every(template =>
       template && typeof template.id === 'string' && template.id.length > 0 &&
       Number.isSafeInteger(template.cents) && template.cents > 0 && template.cents % 100 === 0 &&
@@ -378,6 +418,7 @@
       typeof template.cardId === 'string' && template.cardId.length > 0 && typeof template.cardLabel === 'string' &&
       typeof template.active === 'boolean' && validMonth(template.startMonth) &&
       Array.isArray(template.accountedMonths) && template.accountedMonths.every(validMonth)) ||
+      // Собирает идентификаторы шаблонов для проверки уникальности.
       new Set(state.templates.map(template => template.id)).size !== state.templates.length) {
       throw new Error('Invalid saved templates');
     }
@@ -385,6 +426,7 @@
     return state;
   }
 
+  // Показывает или скрывает поля автосписания и меняет их обязательность.
   function updateAutopayFields() {
     const enabled = Boolean(autopayEnabled.checked);
     document.querySelector('#autopay-fields').hidden = !enabled;
@@ -392,6 +434,7 @@
     autopayDay.required = autopayCard.required = enabled;
   }
 
+  // Убирает сообщения и отметки об ошибках в полях автосписания.
   function clearAutopayErrors() {
     for (const [input, selector] of [[autopayDay, '#autopay-day-error'], [autopayCard, '#autopay-card-error']]) {
       input.setAttribute('aria-invalid', 'false');
@@ -399,6 +442,7 @@
     }
   }
 
+  // Обновляет список шаблонов автосписаний и кнопки управления ими.
   function renderAutopay() {
     const message = document.querySelector('#autopay-error');
     try {
@@ -417,11 +461,14 @@
         const name = template.comment || template.category;
         toggle.setAttribute('aria-label', `${template.active ? 'На паузу' : 'Возобновить'}: ${name}`);
         remove.setAttribute('aria-label', `Удалить шаблон: ${name}`);
+        // При нажатии получает блокировку хранилища.
+        // Под блокировкой ставит шаблон на паузу или возобновляет его.
         toggle.addEventListener('click', () => withStorageLock(() => {
           if (!changeTemplate(template, false, message)) return;
           document.querySelector('#autopay-status').textContent = template.active ? 'Шаблон на паузе' : 'Автосписание возобновлено';
           templateButtons.get(template.id)?.toggle.focus();
         }));
+        // Открывает подтверждение удаления выбранного шаблона.
         remove.addEventListener('click', () => {
           deletingTemplate = JSON.parse(JSON.stringify(template));
           document.querySelector('#delete-template-details').textContent = `${name} · ${formatCents(BigInt(template.cents))} · ${template.cardLabel}`;
@@ -441,11 +488,13 @@
     }
   }
 
+  // Удаляет шаблон или меняет его состояние, если сохранённая версия совпадает с выбранной.
   function changeTemplate(snapshot, remove, messageNode) {
     messageNode.textContent = '';
     document.querySelector('#autopay-status').textContent = '';
     try {
       const state = readAutopayState();
+      // Находит актуальную версию выбранного шаблона.
       const latest = state.templates.find(template => template.id === snapshot.id);
       if (!latest || JSON.stringify(latest) !== JSON.stringify(snapshot)) {
         renderAutopay();
@@ -453,7 +502,9 @@
         return false;
       }
       const records = readExpenses();
+      // Исключает выбранный шаблон из списка при удалении.
       const templates = remove ? state.templates.filter(template => template.id !== snapshot.id)
+        // Меняет состояние только у выбранного шаблона при паузе или возобновлении.
         : state.templates.map(template => template.id === snapshot.id ? { ...template, active: !template.active } : template);
       if (!persist(records, messageNode, templates)) {
         messageNode.textContent = 'Не удалось сохранить шаблон. Проверьте доступность и свободное место в хранилище браузера.';
@@ -470,34 +521,44 @@
     }
   }
 
+  // Закрывает окно подтверждения удаления шаблона по кнопке отмены.
   document.querySelector('#cancel-delete-template').addEventListener('click', () => templateDialog.close());
+  // Сбрасывает выбор шаблона и возвращает фокус после закрытия окна.
   templateDialog.addEventListener('close', () => {
     const opener = templateButtons.get(deletingTemplate?.id)?.remove;
     deletingTemplate = null;
     if (opener) opener.focus();
     else document.querySelector('#autopay-heading').focus();
   });
+  // При подтверждении получает блокировку хранилища.
+  // Под блокировкой удаляет выбранный шаблон и закрывает окно.
   document.querySelector('#confirm-delete-template').addEventListener('click', () => withStorageLock(() => {
     if (!deletingTemplate || !changeTemplate(deletingTemplate, true, document.querySelector('#delete-template-error'))) return;
     document.querySelector('#autopay-status').textContent = 'Шаблон удалён. Траты сохранены в истории.';
     templateDialog.close();
   }));
 
+  // Обновляет поля автосписания и убирает их ошибки при переключении.
   autopayEnabled.addEventListener('change', () => { updateAutopayFields(); clearAutopayErrors(); });
   updateAutopayFields();
 
+  // Читает и проверяет список сохранённых карт.
   function readCards() {
     const saved = JSON.parse(localStorage.getItem(CARDS_KEY) || '[]');
+    // Проверяет обязательные поля каждой карты.
     if (!Array.isArray(saved) || !saved.every(card => card &&
       typeof card.id === 'string' && card.id.length > 0 &&
       typeof card.name === 'string' && card.name.trim().length > 0 &&
       typeof card.lastFour === 'string' && /^[0-9]{4}$/.test(card.lastFour)) ||
+      // Собирает идентификаторы карт для проверки уникальности.
       new Set(saved.map(card => card.id)).size !== saved.length) {
       throw new Error('Invalid saved cards');
     }
+    // Подготавливает данные карт и убирает лишние пробелы в названиях.
     return saved.map(card => ({ id: card.id, name: card.name.trim(), lastFour: card.lastFour }));
   }
 
+  // Обновляет список карт и варианты выбора для автосписаний.
   function renderCards(cards) {
     const list = document.querySelector('#cards-list');
     list.replaceChildren();
@@ -512,10 +573,12 @@
       option.value = card.id;
       autopayCard.append(option);
     }
+    // Проверяет, есть ли ранее выбранная карта в обновлённом списке.
     autopayCard.value = cards.some(card => card.id === selected) ? selected : '';
     document.querySelector('#autopay-card-hint').textContent = cards.length ? '' : 'Сначала сохраните карту в блоке «Карты».';
   }
 
+  // Перечитывает карты и обновляет их отображение.
   function refreshCards() {
     try {
       renderCards(readCards());
@@ -525,6 +588,7 @@
     }
   }
 
+  // Проверяет форму карты и сохраняет корректные данные.
   cardForm.addEventListener('submit', event => {
     event.preventDefault();
     cardsError.textContent = '';
@@ -551,6 +615,7 @@
     let id;
     do {
       id = globalThis.crypto?.randomUUID?.() || `card:${Date.now()}:${Math.random()}`;
+    // Проверяет, занят ли новый идентификатор другой картой.
     } while (cards.some(card => card.id === id));
     const updated = [...cards, { id, name, lastFour }];
     try {
@@ -565,13 +630,17 @@
     cardName.focus();
   });
   refreshCards();
+  // Обновляет карты при изменении их списка в другой вкладке.
   window.addEventListener('storage', event => {
     if (event.key === CARDS_KEY || event.key === null) refreshCards();
   });
 
+  // Показывает суммы и доли расходов по категориям за выбранный период.
   function renderCategoryTotals(visible, periodLabel) {
+    // Задаёт нулевую сумму расходов для каждой категории.
     const sums = Object.fromEntries(Object.keys(categories).map(category => [category, 0n]));
     for (const item of visible) sums[item.category] += BigInt(item.cents);
+    // Складывает суммы расходов по всем категориям.
     const total = Object.values(sums).reduce((sum, cents) => sum + cents, 0n);
     const amount = formatCents(total);
     const totalNode = document.querySelector('#category-total');
@@ -612,11 +681,14 @@
     }
   }
 
+  // Обновляет сводку, диаграмму и историю трат.
   function render() {
     renderAutopay();
     const currentMonth = localDate().slice(0, 7);
+    // Отбирает траты текущего месяца.
     const monthly = expenses.filter(item => item.date.startsWith(currentMonth));
     renderBudgetCategories(monthly);
+    // Складывает суммы трат текущего месяца в тиынах.
     const total = monthly.reduce((sum, item) => sum + BigInt(item.cents), 0n);
     const totalWhole = new Intl.NumberFormat('ru-RU').format(total / 100n);
     const fraction = Number(total % 100n);
@@ -628,6 +700,7 @@
     const start = new Date(`${today}T12:00:00`);
     start.setDate(start.getDate() - Math.max(0, periodDays - 1));
     const startDate = localDate(start);
+    // Отбирает траты, даты которых входят в выбранный период.
     const visible = periodDays ? expenses.filter(item => item.date >= startDate && item.date <= today) : expenses;
     renderCategoryTotals(visible, periodDays ? `С ${startDate.split('-').reverse().join('.')} по ${today.split('-').reverse().join('.')}` : 'Всё время');
     document.querySelector('#expense-count').textContent = periodDays ? `${visible.length} из ${expenses.length}` : expenses.length;
@@ -645,6 +718,8 @@
       return;
     }
     const fragment = document.createDocumentFragment();
+    // Сортирует траты по дате и времени создания, от новых к старым.
+    // Создаёт строку истории для каждой отсортированной траты.
     [...visible].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).forEach(item => {
       const row = element('article', 'flex flex-wrap items-center gap-4 border-b border-outline-variant px-6 py-4 last:border-b-0 [@media(max-width:600px)]:gap-2 [@media(max-width:600px)]:px-4');
       const [symbol, color] = categories[item.category];
@@ -666,7 +741,9 @@
       const editButton = element('button', secondaryAction, 'Изменить');
       const deleteButton = element('button', deleteAction, 'Удалить');
       editButton.type = deleteButton.type = 'button';
+      // Открывает форму редактирования выбранной траты.
       editButton.addEventListener('click', () => beginEdit(item));
+      // Открывает подтверждение удаления выбранной траты.
       deleteButton.addEventListener('click', () => beginDelete(item, deleteButton));
       actions.append(editButton, deleteButton);
       row.append(actions);
@@ -685,6 +762,7 @@
   initBudgetLimits();
   render();
 
+  // Добавляет наступившие автосписания текущего месяца и отмечает их в шаблонах.
   function addDueExpenses() {
     // Without a cross-tab lock, automatic writes cannot safely be deduplicated.
     if (globalThis.navigator && !navigator.locks) {
@@ -698,10 +776,12 @@
       const month = today.slice(0, 7);
       const lastDay = new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0).getDate();
       const added = [];
+      // Обрабатывает автосписание по одному шаблону и отмечает учтённый месяц.
       const templates = state.templates.map(template => {
         const date = `${month}-${String(Math.min(template.day, lastDay)).padStart(2, '0')}`;
         if (!template.active || month < template.startMonth || date > today || template.accountedMonths.includes(month)) return template;
         const id = `autopay:${template.id}:${month}`;
+        // Проверяет, есть ли уже автосписание по этому шаблону за текущий месяц.
         if (!latest.some(item => item.id === id || (item.templateId === template.id && item.autopayMonth === month))) {
           added.push({ id, cents: template.cents, category: template.category, comment: template.comment,
             date, createdAt: Date.now(), templateId: template.id, cardId: template.cardId,
@@ -709,6 +789,7 @@
         }
         return { ...template, accountedMonths: [...template.accountedMonths, month] };
       });
+      // Проверяет, изменился ли хотя бы один шаблон после учёта автосписаний.
       if (templates.some((template, index) => template !== state.templates[index])) {
         // persist commits the records and the accounted months in one write.
         if (!persist([...added, ...latest], error, templates)) return;
@@ -723,8 +804,10 @@
   }
   withStorageLock(addDueExpenses);
 
+  // Перехватывает отправку формы траты и запрашивает блокировку хранилища.
   form.addEventListener('submit', event => {
     event.preventDefault();
+    // Под блокировкой проверяет и сохраняет трату и её шаблон автосписания.
     withStorageLock(() => {
     clearExpenseError();
     clearAutopayErrors();
@@ -765,6 +848,7 @@
     let templates = null;
     try {
       const savedTemplates = readAutopayState().templates;
+      // Находит сохранённый шаблон, связанный с тратой.
       const template = savedTemplates.find(template => template.id === expense.templateId);
       if (wasEditing && (template ? JSON.stringify(template) : null) !== editingTemplate) {
         error.textContent = 'Шаблон изменён в другой вкладке. Нажмите «Отмена» и откройте трату заново.';
@@ -778,6 +862,7 @@
           error.textContent = 'Не удалось прочитать карты. Проверьте хранилище браузера.';
           return;
         }
+        // Находит карту, выбранную в форме автосписания.
         const card = cards.find(card => card.id === autopayCard.value);
         document.querySelector('#autopay-day-error').textContent = dayValid ? '' : 'Введите целый день от 1 до 31.';
         document.querySelector('#autopay-card-error').textContent = card ? '' : 'Выберите сохранённую карту.';
@@ -798,14 +883,17 @@
         expense.cardId = card.id;
         expense.cardLabel = next.cardLabel;
         if (!template && month === startMonth) expense.autopayMonth = month;
+        // Заменяет предыдущую версию редактируемого шаблона.
         templates = template ? savedTemplates.map(item => item.id === id ? next : item) : [...savedTemplates, next];
       } else if (template) {
+        // Ставит связанный шаблон на паузу, когда автосписание выключено.
         templates = savedTemplates.map(item => item.id === template.id ? { ...item, active: false } : item);
       }
     } catch {
       error.textContent = 'Не удалось прочитать шаблоны. Прежние данные не перезаписаны.';
       return;
     }
+    // Заменяет прежнюю версию траты при редактировании.
     const updated = wasEditing ? latest.map(item => item.id === editing.id ? expense : item) : [expense, ...latest];
     if (!persist(updated, error, templates)) return;
     resetEditor();
@@ -815,19 +903,25 @@
     });
   });
 
+  // Отменяет редактирование и возвращает фокус в поле суммы.
   document.querySelector('#cancel-edit').addEventListener('click', () => { resetEditor(); amountInput.focus(); });
+  // Закрывает окно удаления траты по кнопке отмены.
   document.querySelector('#cancel-delete').addEventListener('click', () => deleteDialog.close());
+  // Сбрасывает выбор траты и возвращает фокус после закрытия окна.
   deleteDialog.addEventListener('close', () => {
     deleting = null;
     if (deleteOpener?.isConnected) deleteOpener.focus();
     else document.querySelector('#expenses-heading').focus();
     deleteOpener = null;
   });
+  // При подтверждении получает блокировку хранилища.
+  // Под блокировкой удаляет выбранную трату, обновляет историю и закрывает окно.
   document.querySelector('#confirm-delete').addEventListener('click', () => withStorageLock(() => {
     if (!deleting) return;
     const messageNode = document.querySelector('#delete-error');
     messageNode.textContent = '';
     const latest = latestRecords(deleting, messageNode);
+    // Оставляет в списке все траты, кроме выбранной для удаления.
     if (!latest || !persist(latest.filter(item => item.id !== deleting.id), messageNode)) return;
     if (editing?.id === deleting.id) resetEditor();
     render();
@@ -835,6 +929,7 @@
     deleteDialog.close();
   }));
 
+  // Меняет период истории трат по выбранной кнопке.
   document.querySelector('#period-buttons').addEventListener('click', event => {
     const button = event.target.closest('button[data-days]');
     if (!button || !event.currentTarget.contains(button)) return;
@@ -847,6 +942,7 @@
     render();
   });
 
+  // Обновляет лимиты и траты после изменений в хранилище другой вкладки.
   window.addEventListener('storage', event => {
     if (event.key === BUDGET_KEY || event.key === null) {
       refreshBudgetLimits();
@@ -858,11 +954,13 @@
       expenses = updated;
       storageReadable = true;
       render();
+      // Находит актуальную версию редактируемой траты по идентификатору.
       if (editing && !sameRecord(editing, updated.find(item => item.id === editing.id))) {
         error.textContent = 'Трата изменена или удалена в другой вкладке. Нажмите «Отмена» и откройте актуальную запись заново.';
       }
     } catch { /* Keep the last valid state if another tab writes invalid data. */ }
   });
+  // Обновляет лимиты и сводку при возвращении на вкладку.
   window.addEventListener('focus', () => {
     refreshBudgetLimits();
     render();
