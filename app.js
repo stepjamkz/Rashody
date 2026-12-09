@@ -3,6 +3,34 @@
   const deleteAction = 'action-button border-error bg-surface-container-lowest text-error enabled:hover:bg-error-container enabled:hover:text-on-error-container';
   'use strict';
 
+  // Показывает приветствие по местному времени и случайный совет.
+  function showGreeting() {
+    const hour = new Date().getHours();
+    let greeting;
+
+    if (hour < 12) {
+      greeting = 'Доброе утро';
+    } else if (hour < 18) {
+      greeting = 'Добрый день';
+    } else {
+      greeting = 'Добрый вечер';
+    }
+
+    const tips = [
+      'Записывайте траты сразу после покупки.',
+      'Учитывайте даже мелкие покупки.',
+      'Добавляйте комментарии к необычным тратам.',
+      'Раз в неделю просматривайте историю трат.',
+      'Сверяйте расходы с лимитами по категориям.',
+    ];
+    const tipIndex = Math.floor(Math.random() * tips.length);
+
+    document.querySelector('#greeting').textContent = greeting;
+    document.querySelector('#daily-tip').textContent = tips[tipIndex];
+  }
+
+  showGreeting();
+
   const STORAGE_KEY = 'rashody.expenses.v1';
   const categories = { 'Еда': ['♧', 'food'], 'Транспорт': ['↗', 'transport'], 'Дом': ['⌂', 'home'], 'Другое': ['◇', 'other'] };
   const form = document.querySelector('#expense-form');
