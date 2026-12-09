@@ -90,7 +90,8 @@
       <header class="pb-6 [@media(max-width:600px)]:pb-5">
         <h1 class="m-0 max-w-[720px] text-balance text-display [@media(max-width:600px)]:text-display-small motion-safe:animate-heading-appear">Ваши расходы <span class="text-primary">под вашим контролем</span></h1>
         <p id="greeting" class="m-0 mt-4 text-title font-bold text-primary"></p>
-        <p class="m-0 mt-2 text-body text-on-surface-variant"><strong class="font-semibold">Совет дня.</strong> <span id="daily-tip"></span></p>
+        <p class="m-0 mt-2 text-body text-on-surface-variant"><strong class="font-semibold">Совет дня.</strong> <span id="daily-tip" aria-live="polite"></span></p>
+        <button id="next-tip" class="action-button mt-2 border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container" type="button">Ещё совет</button>
       </header>
 
       <section class="grid grid-cols-[minmax(0,1fr)_minmax(0,149px)_minmax(0,1fr)] items-start gap-4 overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest px-8 py-4 shadow-level-1 [@media(max-width:600px)]:grid-cols-1 [@media(max-width:600px)]:gap-2 [@media(max-width:600px)]:px-4 [@media(max-width:600px)]:py-2" aria-labelledby="month-heading">
