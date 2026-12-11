@@ -170,7 +170,8 @@
             </div>
             <div class="col-span-full min-w-0">
               <label for="comment" class="mb-2 block text-label font-bold text-on-surface-variant">Комментарий <span class="ms-2 font-normal">необязательно</span></label>
-              <input id="comment" class="h-11 w-full min-w-0 rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:bg-surface-container disabled:text-on-surface-variant aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" name="comment" type="text" placeholder="Например, кофе по дороге на работу" maxlength="250" />
+              <input id="comment" class="h-11 w-full min-w-0 rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:bg-surface-container disabled:text-on-surface-variant aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" name="comment" type="text" placeholder="Например, кофе по дороге на работу" maxlength="250" aria-describedby="comment-count" />
+              <p id="comment-count" class="m-0 mt-2 text-right text-label text-on-surface-variant tabular-nums">0 / 250</p>
             </div>
             <div class="col-span-full min-w-0">
               <label class="flex min-h-11 cursor-pointer items-center gap-2 text-body text-on-surface" for="autopay-enabled"><input id="autopay-enabled" class="size-11 shrink-0 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" type="checkbox" aria-controls="autopay-fields" />Автосписание каждый месяц</label>

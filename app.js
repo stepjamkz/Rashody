@@ -50,6 +50,8 @@
   const form = document.querySelector('#expense-form');
   const amountInput = document.querySelector('#amount');
   const dateInput = document.querySelector('#date');
+  const commentInput = document.querySelector('#comment');
+  const commentCount = document.querySelector('#comment-count');
   const error = document.querySelector('#form-error');
   const money = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
   const dateFormatter = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -277,11 +279,20 @@
     dateInput.setAttribute('aria-invalid', 'false');
   }
 
+  // Показывает длину комментария и допустимый максимум.
+  function updateCommentCount() {
+    commentCount.textContent = `${commentInput.value.length} / ${commentInput.maxLength}`;
+  }
+
+  commentInput.addEventListener("input", updateCommentCount);
+  updateCommentCount();
+
   // Возвращает форму в режим добавления траты.
   function resetEditor() {
     editing = null;
     editingTemplate = null;
     form.reset();
+    updateCommentCount();
     autopayEnabled.checked = false;
     autopayDay.value = '';
     autopayCard.value = '';
@@ -320,7 +331,8 @@
     amountInput.value = `${Math.floor(item.cents / 100)},${String(item.cents % 100).padStart(2, '0')}`;
     form.elements.category.value = item.category;
     dateInput.value = item.date;
-    form.elements.comment.value = item.comment;
+    commentInput.value = item.comment;
+    updateCommentCount();
     document.querySelector('#form-heading').textContent = 'Изменить трату';
     document.querySelector('#submit-expense').textContent = 'Сохранить';
     document.querySelector('#cancel-edit').hidden = false;
