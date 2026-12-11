@@ -67,6 +67,23 @@
   const budgetMoney = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
   let budgetLimits = { ...defaultLimits };
   const budgetIndicators = new Map();
+  const budgetToggle = document.querySelector('#toggle-budget');
+  const budgetContent = document.querySelector('#budget-content');
+
+  // Сворачивает или разворачивает содержимое раздела бюджета.
+  function toggleBudget() {
+    if (budgetContent.hidden) {
+      budgetContent.hidden = false;
+      budgetToggle.textContent = 'Свернуть';
+      budgetToggle.setAttribute('aria-expanded', 'true');
+    } else {
+      budgetContent.hidden = true;
+      budgetToggle.textContent = 'Развернуть';
+      budgetToggle.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  budgetToggle.addEventListener("click", toggleBudget);
 
   // Применяет новые лимиты и обновляет поля без незавершённых правок.
   function applyBudgetLimits(updated) {

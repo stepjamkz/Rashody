@@ -119,16 +119,21 @@
       </section>
 
       <section class="mt-6 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 [@media(max-width:600px)]:p-4" aria-labelledby="budget-heading">
-        <h2 id="budget-heading" class="m-0 text-title font-extrabold">Бюджет месяца</h2>
-        <p id="budget-month" class="m-0 mt-2 mb-4 text-label text-on-surface-variant"></p>
-        <dl class="m-0 pb-4 text-body [&>div]:mt-2 [&>div]:grid [&>div]:grid-cols-2 [&>div]:items-baseline [&>div]:gap-4 [&_dt]:text-on-surface-variant [&_dd]:m-0 [&_dd]:min-w-0 [&_dd]:wrap-anywhere [&_dd]:text-right [&_dd]:font-bold [&_dd]:tabular-nums">
-          <div><dt>Общий бюджет</dt><dd id="budget-total">0 ₸</dd></div>
-          <div><dt>Потрачено за месяц</dt><dd id="budget-spent">0 ₸</dd></div>
-          <div><dt>Осталось</dt><dd id="budget-remaining">0 ₸</dd></div>
-        </dl>
-        <p id="budget-warning" class="m-0 wrap-anywhere text-body font-bold text-on-surface-variant not-empty:mb-4 data-[overrun=true]:text-error" role="status"></p>
-        <div id="budget-limits" class="grid grid-cols-2 gap-4 [@media(max-width:600px)]:grid-cols-1"></div>
-        <p id="budget-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-4" role="alert"></p>
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="budget-heading" class="m-0 text-title font-extrabold">Бюджет месяца</h2>
+          <button id="toggle-budget" class="action-button border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container" type="button" aria-controls="budget-content" aria-expanded="true">Свернуть</button>
+        </div>
+        <div id="budget-content">
+          <p id="budget-month" class="m-0 mt-2 mb-4 text-label text-on-surface-variant"></p>
+          <dl class="m-0 pb-4 text-body [&>div]:mt-2 [&>div]:grid [&>div]:grid-cols-2 [&>div]:items-baseline [&>div]:gap-4 [&_dt]:text-on-surface-variant [&_dd]:m-0 [&_dd]:min-w-0 [&_dd]:wrap-anywhere [&_dd]:text-right [&_dd]:font-bold [&_dd]:tabular-nums">
+            <div><dt>Общий бюджет</dt><dd id="budget-total">0 ₸</dd></div>
+            <div><dt>Потрачено за месяц</dt><dd id="budget-spent">0 ₸</dd></div>
+            <div><dt>Осталось</dt><dd id="budget-remaining">0 ₸</dd></div>
+          </dl>
+          <p id="budget-warning" class="m-0 wrap-anywhere text-body font-bold text-on-surface-variant not-empty:mb-4 data-[overrun=true]:text-error" role="status"></p>
+          <div id="budget-limits" class="grid grid-cols-2 gap-4 [@media(max-width:600px)]:grid-cols-1"></div>
+          <p id="budget-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-4" role="alert"></p>
+        </div>
       </section>
 
       <section class="mt-6 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 [@media(max-width:600px)]:p-4" aria-labelledby="form-heading">
