@@ -84,6 +84,7 @@
       }
     </style>
     <script src="app.js" defer></script>
+    <script src="script.js" defer></script>
   </head>
   <body>
     <main class="app">
@@ -232,6 +233,25 @@
         <div id="expense-list" class="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest shadow-level-1"></div>
       </section>
       <p id="status" class="action-status" role="status" aria-live="polite"></p>
+      <section class="mt-6 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 [@media(max-width:600px)]:p-4" aria-labelledby="feedback-heading">
+        <h2 id="feedback-heading" class="m-0 text-title font-extrabold">Обратная связь</h2>
+        <form id="feedback-form" class="mt-4 grid grid-cols-2 gap-4 [@media(max-width:600px)]:grid-cols-1" novalidate>
+          <div class="min-w-0">
+            <label for="feedback-name" class="mb-2 block text-label font-bold text-on-surface-variant">Имя</label>
+            <input id="feedback-name" class="min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary" type="text" />
+          </div>
+          <div class="min-w-0">
+            <label for="feedback-contact" class="mb-2 block text-label font-bold text-on-surface-variant">E-mail/Номер</label>
+            <input id="feedback-contact" class="min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary" type="text" />
+          </div>
+          <div class="col-span-full min-w-0">
+            <label for="feedback-message" class="mb-2 block text-label font-bold text-on-surface-variant">Сообщение</label>
+            <textarea id="feedback-message" class="min-h-11 w-full resize-y rounded-sm border border-outline bg-surface-container-lowest px-4 py-2 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary" rows="4"></textarea>
+          </div>
+          <button class="action-button col-span-full justify-self-start border-transparent bg-primary text-on-primary enabled:hover:bg-primary/90" type="submit">Отправить</button>
+        </form>
+        <p id="feedback-status" class="m-0 text-body text-primary not-empty:mt-4" role="status"></p>
+      </section>
       <footer class="page-footer">Больше ясности. Меньше забот.</footer>
     </main>
     <dialog id="delete-dialog" class="m-auto max-h-[calc(100%-32px)] w-[min(420px,calc(100%-32px))] overflow-auto rounded-xl border border-outline-variant bg-surface-container p-6 text-on-surface shadow-level-3 backdrop:bg-scrim/32" aria-labelledby="delete-title" aria-describedby="delete-details delete-warning">
