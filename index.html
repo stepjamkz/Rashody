@@ -235,14 +235,18 @@
       <p id="status" class="action-status" role="status" aria-live="polite"></p>
       <section class="mt-6 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-level-1 [@media(max-width:600px)]:p-4" aria-labelledby="feedback-heading">
         <h2 id="feedback-heading" class="m-0 text-title font-extrabold">Обратная связь</h2>
-        <form id="feedback-form" class="mt-4 grid grid-cols-2 gap-4 [@media(max-width:600px)]:grid-cols-1" novalidate>
+        <form id="feedback-form" class="mt-4 grid grid-cols-3 gap-4 [@media(max-width:600px)]:grid-cols-1" novalidate>
           <div class="min-w-0">
             <label for="feedback-name" class="mb-2 block text-label font-bold text-on-surface-variant">Имя</label>
             <input id="feedback-name" class="min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary" type="text" />
           </div>
           <div class="min-w-0">
-            <label for="feedback-contact" class="mb-2 block text-label font-bold text-on-surface-variant">E-mail/Номер</label>
-            <input id="feedback-contact" class="min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary" type="text" />
+            <label for="feedback-phone" class="mb-2 block text-label font-bold text-on-surface-variant">Номер телефона</label>
+            <input id="feedback-phone" class="min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary" type="tel" />
+          </div>
+          <div class="min-w-0">
+            <label for="feedback-email" class="mb-2 block text-label font-bold text-on-surface-variant">E-mail</label>
+            <input id="feedback-email" class="min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary" type="email" />
           </div>
           <div class="col-span-full min-w-0">
             <label for="feedback-message" class="mb-2 block text-label font-bold text-on-surface-variant">Сообщение</label>
