@@ -1,5 +1,7 @@
 const feedbackForm = document.getElementById('feedback-form');
 const feedbackStatus = document.getElementById('feedback-status');
+const feedbackPhoneInput = document.getElementById('feedback-phone');
+const missingContactError = 'Заполните e-mail или номер телефона';
 
 // Возвращает подсказку для недопустимого имени.
 function getFeedbackNameError(name) {
@@ -15,15 +17,19 @@ function getFeedbackNameError(name) {
 
 // Возвращает подсказку для недопустимого номера телефона.
 function getFeedbackPhoneError(phone) {
-  if (!/^\+[0-9]{10,15}$/.test(phone)) {
+  if (phone !== '' && !/^\+[0-9]{10,15}$/.test(phone)) {
     return 'Введите номер в международном формате: + и от 10 до 15 цифр, например +77011234567';
   }
   return '';
 }
 
-// Возвращает подсказку для недопустимого e-mail.
+// Возвращает подсказку, если контактов нет или e-mail неверный.
 function getFeedbackEmailError(email) {
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@.]+$/.test(email)) {
+  if (email === '') {
+    if (feedbackPhoneInput.value.trim() === '') {
+      return missingContactError;
+    }
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@.]+$/.test(email)) {
     return 'Введите корректный e-mail, например name@mail.ru';
   }
   return '';
@@ -39,10 +45,16 @@ function getFeedbackMessageError(message) {
   return '';
 }
 
+const feedbackEmailField = {
+  input: document.getElementById('feedback-email'),
+  error: document.getElementById('feedback-email-error'),
+  getError: getFeedbackEmailError,
+};
+
 const feedbackFields = [
   { input: document.getElementById('feedback-name'), error: document.getElementById('feedback-name-error'), getError: getFeedbackNameError },
-  { input: document.getElementById('feedback-phone'), error: document.getElementById('feedback-phone-error'), getError: getFeedbackPhoneError },
-  { input: document.getElementById('feedback-email'), error: document.getElementById('feedback-email-error'), getError: getFeedbackEmailError },
+  { input: feedbackPhoneInput, error: document.getElementById('feedback-phone-error'), getError: getFeedbackPhoneError },
+  feedbackEmailField,
   { input: document.getElementById('feedback-message'), error: document.getElementById('feedback-message-error'), getError: getFeedbackMessageError },
 ];
 
@@ -62,8 +74,9 @@ function submitFeedback(event) {
   event.preventDefault();
   let firstInvalidInput = null;
   for (const field of feedbackFields) {
-    if (!validateFeedbackField(field)) {
-      firstInvalidInput ??= field.input;
+    const isValid = validateFeedbackField(field);
+    if (!isValid && firstInvalidInput === null) {
+      firstInvalidInput = field.input;
     }
   }
 
@@ -72,16 +85,25 @@ function submitFeedback(event) {
     feedbackStatus.textContent = 'Спасибо, сообщение получено';
   } else {
     feedbackStatus.textContent = '';
-    firstInvalidInput.focus();
+    if (feedbackEmailField.error.textContent === missingContactError) {
+      feedbackEmailField.input.focus();
+    } else {
+      firstInvalidInput.focus();
+    }
   }
 }
 
 feedbackForm.addEventListener('submit', submitFeedback);
 for (const field of feedbackFields) {
-  // Повторно проверяет поле при вводе, пока под ним видна ошибка.
-  field.input.addEventListener('input', () => {
+  // Обновляет видимые подсказки с учётом введённого значения.
+  function updateFeedbackErrors() {
     if (field.error.textContent !== '') {
       validateFeedbackField(field);
     }
-  });
+    if (field.input === feedbackPhoneInput && feedbackEmailField.error.textContent === missingContactError) {
+      validateFeedbackField(feedbackEmailField);
+    }
+  }
+
+  field.input.addEventListener('input', updateFeedbackErrors);
 }
