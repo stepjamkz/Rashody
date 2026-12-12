@@ -238,7 +238,8 @@
         <form id="feedback-form" class="mt-4 grid grid-cols-3 gap-4 [@media(max-width:600px)]:grid-cols-1" novalidate>
           <div class="min-w-0">
             <label for="feedback-name" class="mb-2 block text-label font-bold text-on-surface-variant">Имя</label>
-            <input id="feedback-name" class="min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary" type="text" />
+            <input id="feedback-name" class="min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" type="text" aria-describedby="feedback-name-error" />
+            <p id="feedback-name-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-2" aria-live="polite"></p>
           </div>
           <div class="min-w-0">
             <label for="feedback-phone" class="mb-2 block text-label font-bold text-on-surface-variant">Номер телефона</label>
