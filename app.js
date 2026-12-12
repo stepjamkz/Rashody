@@ -287,6 +287,24 @@
   commentInput.addEventListener("input", updateCommentCount);
   updateCommentCount();
 
+  const feedbackForm = document.querySelector('#feedback-form');
+  const feedbackMessage = document.querySelector('#feedback-message');
+  const feedbackMessageCount = document.querySelector('#feedback-message-count');
+
+  // Показывает длину сообщения и допустимый максимум.
+  function updateFeedbackMessageCount() {
+    feedbackMessageCount.textContent = `${feedbackMessage.value.length} / ${feedbackMessage.maxLength}`;
+  }
+
+  // Обновляет счётчик после того, как браузер очистит поля формы.
+  function updateFeedbackCountAfterReset() {
+    queueMicrotask(updateFeedbackMessageCount);
+  }
+
+  feedbackMessage.addEventListener("input", updateFeedbackMessageCount);
+  feedbackForm.addEventListener("reset", updateFeedbackCountAfterReset);
+  updateFeedbackMessageCount();
+
   // Возвращает форму в режим добавления траты.
   function resetEditor() {
     editing = null;
