@@ -29,10 +29,21 @@ function getFeedbackEmailError(email) {
   return '';
 }
 
+// Возвращает подсказку для пустого или слишком длинного сообщения.
+function getFeedbackMessageError(message) {
+  if (message === '') {
+    return 'Введите сообщение';
+  } else if ([...message].length > 200) {
+    return 'Сообщение не длиннее 200 символов';
+  }
+  return '';
+}
+
 const feedbackFields = [
   { input: document.getElementById('feedback-name'), error: document.getElementById('feedback-name-error'), getError: getFeedbackNameError },
   { input: document.getElementById('feedback-phone'), error: document.getElementById('feedback-phone-error'), getError: getFeedbackPhoneError },
   { input: document.getElementById('feedback-email'), error: document.getElementById('feedback-email-error'), getError: getFeedbackEmailError },
+  { input: document.getElementById('feedback-message'), error: document.getElementById('feedback-message-error'), getError: getFeedbackMessageError },
 ];
 
 // Проверяет поле и обновляет подсказку и состояние ошибки.

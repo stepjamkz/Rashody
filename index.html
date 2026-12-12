@@ -253,7 +253,8 @@
           </div>
           <div class="col-span-full min-w-0">
             <label for="feedback-message" class="mb-2 block text-label font-bold text-on-surface-variant">Сообщение</label>
-            <textarea id="feedback-message" class="min-h-11 w-full resize-y rounded-sm border border-outline bg-surface-container-lowest px-4 py-2 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary" rows="4"></textarea>
+            <textarea id="feedback-message" class="min-h-11 w-full resize-y rounded-sm border border-outline bg-surface-container-lowest px-4 py-2 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" rows="4" aria-describedby="feedback-message-error"></textarea>
+            <p id="feedback-message-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-2" aria-live="polite"></p>
           </div>
           <button class="action-button col-span-full justify-self-start border-transparent bg-primary text-on-primary enabled:hover:bg-primary/90" type="submit">Отправить</button>
         </form>
