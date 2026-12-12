@@ -1,47 +1,76 @@
 const feedbackForm = document.getElementById('feedback-form');
 const feedbackStatus = document.getElementById('feedback-status');
-const feedbackName = document.getElementById('feedback-name');
-const feedbackNameError = document.getElementById('feedback-name-error');
 
-// Проверяет имя и обновляет подсказку под полем.
-function validateFeedbackName() {
-  const name = feedbackName.value.trim();
-  let message = '';
-
+// Возвращает подсказку для недопустимого имени.
+function getFeedbackNameError(name) {
   if (name === '') {
-    message = 'Введите имя';
+    return 'Введите имя';
   } else if ([...name].length > 30) {
-    message = 'Имя не длиннее 30 символов';
+    return 'Имя не длиннее 30 символов';
   } else if (!/^[\p{L} ]+$/u.test(name)) {
-    message = 'Имя может содержать только буквы';
+    return 'Имя может содержать только буквы';
   }
+  return '';
+}
 
-  const isValid = message === '';
-  if (feedbackNameError.textContent !== message) {
-    feedbackNameError.textContent = message;
+// Возвращает подсказку для недопустимого номера телефона.
+function getFeedbackPhoneError(phone) {
+  if (!/^\+[0-9]{10,15}$/.test(phone)) {
+    return 'Введите номер в международном формате: + и от 10 до 15 цифр, например +77011234567';
   }
-  feedbackName.setAttribute('aria-invalid', String(!isValid));
+  return '';
+}
+
+// Возвращает подсказку для недопустимого e-mail.
+function getFeedbackEmailError(email) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@.]+$/.test(email)) {
+    return 'Введите корректный e-mail, например name@mail.ru';
+  }
+  return '';
+}
+
+const feedbackFields = [
+  { input: document.getElementById('feedback-name'), error: document.getElementById('feedback-name-error'), getError: getFeedbackNameError },
+  { input: document.getElementById('feedback-phone'), error: document.getElementById('feedback-phone-error'), getError: getFeedbackPhoneError },
+  { input: document.getElementById('feedback-email'), error: document.getElementById('feedback-email-error'), getError: getFeedbackEmailError },
+];
+
+// Проверяет поле и обновляет подсказку и состояние ошибки.
+function validateFeedbackField({ input, error, getError }) {
+  const message = getError(input.value.trim());
+  const isValid = message === '';
+  if (error.textContent !== message) {
+    error.textContent = message;
+  }
+  input.setAttribute('aria-invalid', String(!isValid));
   return isValid;
 }
 
 // Проверяет форму перед очисткой полей и показом подтверждения.
 function submitFeedback(event) {
   event.preventDefault();
-  if (validateFeedbackName()) {
+  let firstInvalidInput = null;
+  for (const field of feedbackFields) {
+    if (!validateFeedbackField(field)) {
+      firstInvalidInput ??= field.input;
+    }
+  }
+
+  if (firstInvalidInput === null) {
     feedbackForm.reset();
     feedbackStatus.textContent = 'Спасибо, сообщение получено';
   } else {
     feedbackStatus.textContent = '';
-    feedbackName.focus();
-  }
-}
-
-// Повторно проверяет имя при вводе, пока под полем видна ошибка.
-function updateFeedbackNameError() {
-  if (feedbackNameError.textContent !== '') {
-    validateFeedbackName();
+    firstInvalidInput.focus();
   }
 }
 
 feedbackForm.addEventListener('submit', submitFeedback);
-feedbackName.addEventListener('input', updateFeedbackNameError);
+for (const field of feedbackFields) {
+  // Повторно проверяет поле при вводе, пока под ним видна ошибка.
+  field.input.addEventListener('input', () => {
+    if (field.error.textContent !== '') {
+      validateFeedbackField(field);
+    }
+  });
+}
