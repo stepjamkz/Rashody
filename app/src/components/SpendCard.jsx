@@ -2,7 +2,7 @@
 const dateFormatter = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeZone: 'UTC' })
 
 // Показывает категорию, сумму, дату и непустой комментарий траты.
-export default function SpendCard({ category, amount, date, comment }) {
+export default function SpendCard({ category, amount, date, comment, onDelete }) {
   const trimmedComment = comment?.trim()
   const formattedAmount = Number.isFinite(amount) ? amountFormatter.format(amount) : ''
   const expenseDate = new Date(date)
@@ -21,6 +21,13 @@ export default function SpendCard({ category, amount, date, comment }) {
         {dateFormatter.format(expenseDate)}
       </time>
       {trimmedComment && <p className="mt-2 wrap-anywhere text-body">{trimmedComment}</p>}
+      <button
+        type="button"
+        className="mt-2 min-h-11 cursor-pointer rounded-lg border border-outline-variant px-4 text-body font-semibold text-primary"
+        onClick={onDelete}
+      >
+        Удалить
+      </button>
     </article>
   )
 }

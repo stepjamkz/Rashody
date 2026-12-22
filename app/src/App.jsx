@@ -20,8 +20,13 @@ function App() {
     const date = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
       .map((part) => String(part).padStart(2, '0'))
       .join('-')
-    setSpends((previous) => [...previous, { ...spend, id: previous.length + 1, date }])
+    setSpends((previous) => [...previous, { ...spend, id: (previous.at(-1)?.id ?? 0) + 1, date }])
     setShowSpends(true)
+  }
+
+  // Удаляет трату по её идентификатору.
+  function deleteSpend(id) {
+    setSpends((previous) => previous.filter((spend) => spend.id !== id))
   }
 
   // Переключает видимость списка трат.
@@ -52,6 +57,7 @@ function App() {
           {spends.map((spend) => (
             <li key={spend.id}>
               <SpendCard
+                onDelete={() => deleteSpend(spend.id)}
                 category={spend.category}
                 amount={spend.amount}
                 date={spend.date}
