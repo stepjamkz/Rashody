@@ -1028,4 +1028,13 @@
     refreshBudgetLimits();
     render();
   });
+
+  // Переводит фокус к заголовку выбранного раздела под сеткой.
+  document.getElementById('widget-grid').addEventListener('click', (event) => {
+    const tile = event.target.closest('button');
+    if (!tile) return;
+    const heading = document.getElementById(tile.getAttribute('aria-controls'));
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'start' });
+  });
 })();
