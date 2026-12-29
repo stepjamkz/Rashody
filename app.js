@@ -172,7 +172,7 @@
       const warning = element('p', 'm-0 wrap-anywhere text-body font-bold text-on-surface-variant not-empty:mt-2 data-[overrun=true]:text-error');
       warning.setAttribute('role', 'status');
       for (const [label, value] of [['Потрачено', spent], ['Осталось', remaining]]) {
-        const pair = element('div', 'mt-2 flex items-baseline justify-between gap-4');
+        const pair = element('div', 'mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2');
         pair.append(element('dt', '', label), value);
         figures.append(pair);
       }
@@ -792,7 +792,7 @@
       if (item.comment) info.append(element('div', detailClass, item.comment));
       if (item.automatic) info.append(element('div', detailClass, 'Автосписание'));
       if (item.cardLabel) info.append(element('div', detailClass, item.cardLabel));
-      const meta = element('div', 'max-w-[50%] shrink-0 text-right');
+      const meta = element('div', 'w-full shrink-0 text-right sm:w-auto sm:max-w-[50%]');
       const date = element('time', 'mt-2 block text-label text-on-surface-variant', dateFormatter.format(new Date(`${item.date}T12:00:00`)));
       date.dateTime = item.date;
       meta.append(element('div', 'wrap-anywhere text-body font-extrabold tabular-nums', `${money.format(item.cents / 100)} ₸`), date);
