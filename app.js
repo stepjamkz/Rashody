@@ -1029,12 +1029,29 @@
     render();
   });
 
-  // Переводит фокус к заголовку выбранного раздела под сеткой.
-  document.getElementById('widget-grid').addEventListener('click', (event) => {
-    const tile = event.target.closest('button');
-    if (!tile) return;
-    const heading = document.getElementById(tile.getAttribute('aria-controls'));
+  const widgets = document.getElementById('widgets');
+  const widgetGrid = document.getElementById('widget-grid');
+
+  // Показывает выбранный раздел и оставляет в панели кнопки остальных разделов.
+  function showWidget(headingId) {
+    const compact = headingId !== 'month-heading';
+    widgets.toggleAttribute('data-compact', compact);
+    widgetGrid.toggleAttribute('data-compact', compact);
+    for (const section of widgets.querySelectorAll(':scope > section')) {
+      section.hidden = section.getAttribute('aria-labelledby') !== headingId;
+    }
+    for (const button of widgetGrid.children) {
+      button.hidden = button.getAttribute('aria-controls') === headingId;
+    }
+    const heading = document.getElementById(headingId);
     heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ block: 'start' });
+    const scrollTarget = compact && window.matchMedia('(min-width: 64rem)').matches ? widgetGrid : heading;
+    scrollTarget.scrollIntoView({ block: 'start' });
+  }
+
+  // Обрабатывает нажатие в любой части плитки.
+  widgetGrid.addEventListener('click', (event) => {
+    const tile = event.target.closest('button');
+    if (tile) showWidget(tile.getAttribute('aria-controls'));
   });
 })();
