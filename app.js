@@ -208,6 +208,9 @@
   // Обновляет месячные показатели лимитов.
   // По умолчанию отбирает траты текущего месяца.
   function renderBudgetCategories(monthly = expenses.filter(item => item.date.startsWith(localDate().slice(0, 7)))) {
+    // Считает категории с положительным лимитом.
+    const budgetCount = Object.values(budgetLimits).filter(limit => limit > 0).length;
+    document.getElementById('budget-summary').textContent = 'Категорий с бюджетом: ' + budgetCount;
     // Задаёт нулевую сумму для каждой категории.
     const sums = Object.fromEntries(Object.keys(defaultLimits).map(category => [category, 0n]));
     for (const item of monthly) sums[item.category] += BigInt(item.cents);
@@ -326,6 +329,7 @@
 
   // Заполняет форму данными выбранной траты и её шаблона автосписания.
   function beginEdit(item) {
+    showWidget('form-heading');
     if (editing) {
       error.textContent = 'Сначала сохраните текущие правки или нажмите «Отмена».';
       amountInput.focus();
@@ -508,6 +512,7 @@
     const message = document.querySelector('#autopay-error');
     try {
       const templates = readAutopayState().templates;
+      document.getElementById('autopay-summary').textContent = 'Шаблонов: ' + templates.length;
       const list = document.querySelector('#autopay-list');
       list.replaceChildren();
       templateButtons.clear();
@@ -621,6 +626,7 @@
 
   // Обновляет список карт и варианты выбора для автосписаний.
   function renderCards(cards) {
+    document.getElementById('cards-summary').textContent = 'Карт: ' + cards.length;
     const list = document.querySelector('#cards-list');
     list.replaceChildren();
     for (const card of cards) list.append(element('li', '', `${card.name} •• ${card.lastFour}`));
@@ -748,6 +754,10 @@
     const currentMonth = localDate().slice(0, 7);
     // Отбирает траты текущего месяца.
     const monthly = expenses.filter(item => item.date.startsWith(currentMonth));
+    document.getElementById('history-summary').textContent = 'Трат за месяц: ' + monthly.length;
+    document.getElementById('expense-summary').textContent = monthly.length
+      ? 'Последняя: ' + formatCents(BigInt(monthly[0].cents))
+      : 'Трат пока нет';
     renderBudgetCategories(monthly);
     // Складывает суммы трат текущего месяца в тиынах.
     const total = monthly.reduce((sum, item) => sum + BigInt(item.cents), 0n);

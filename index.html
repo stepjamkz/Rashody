@@ -104,27 +104,39 @@
         <nav id="widget-grid" class="order-last grid grid-cols-3 auto-rows-fr gap-2 md:grid-cols-2 md:gap-4 lg:order-first lg:data-compact:grid-cols-6 lg:data-compact:gap-2 lg:data-compact:[&_span]:hidden lg:data-compact:[&_button]:items-center lg:data-compact:[&_button]:p-2" aria-label="Разделы расходов">
           <button type="button" class="widget-tile" aria-label="Бюджет месяца" title="Бюджет месяца" aria-controls="budget-heading">
             <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7m0 5h-5v4h5" /></svg>
-            <span class="hidden md:block">Бюджет месяца</span>
+            <span class="hidden min-w-0 wrap-anywhere md:block">Бюджет месяца
+              <span id="budget-summary" class="block mt-2 text-label font-normal text-on-surface-variant"></span>
+            </span>
           </button>
           <button type="button" class="widget-tile" aria-label="Регулярные автосписания" title="Регулярные автосписания" aria-controls="autopay-heading">
             <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h3" /></svg>
-            <span class="hidden md:block">Регулярные автосписания</span>
+            <span class="hidden min-w-0 wrap-anywhere md:block">Регулярные автосписания
+              <span id="autopay-summary" class="block mt-2 text-label font-normal text-on-surface-variant"></span>
+            </span>
           </button>
           <button type="button" class="widget-tile" aria-label="Добавить трату" title="Добавить трату" aria-controls="form-heading">
             <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16" /></svg>
-            <span class="hidden md:block">Добавить трату</span>
+            <span class="hidden min-w-0 wrap-anywhere md:block">Добавить трату
+              <span id="expense-summary" class="block mt-2 text-label font-normal text-on-surface-variant"></span>
+            </span>
           </button>
           <button type="button" class="widget-tile" aria-label="Карты" title="Карты" aria-controls="cards-heading">
             <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 10h20M6 15h4" /></svg>
-            <span class="hidden md:block">Карты</span>
+            <span class="hidden min-w-0 wrap-anywhere md:block">Карты
+              <span id="cards-summary" class="block mt-2 text-label font-normal text-on-surface-variant"></span>
+            </span>
           </button>
           <button type="button" class="widget-tile" aria-label="История трат" title="История трат" aria-controls="expenses-heading">
             <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13" /></svg>
-            <span class="hidden md:block">История трат</span>
+            <span class="hidden min-w-0 wrap-anywhere md:block">История трат
+              <span id="history-summary" class="block mt-2 text-label font-normal text-on-surface-variant"></span>
+            </span>
           </button>
           <button type="button" class="widget-tile" aria-label="Обратная связь" title="Обратная связь" aria-controls="feedback-heading">
             <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 6l10 8 10-8" /></svg>
-            <span class="hidden md:block">Обратная связь</span>
+            <span class="hidden min-w-0 wrap-anywhere md:block">Обратная связь
+              <span class="block mt-2 text-label font-normal text-on-surface-variant">Написать сообщение</span>
+            </span>
           </button>
           <button type="button" hidden class="widget-tile" aria-label="Расходы за текущий месяц" title="Расходы за текущий месяц" aria-controls="month-heading">
             <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><circle cx="12" cy="12" r="8" /></svg>
