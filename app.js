@@ -275,6 +275,7 @@
   // Убирает подсказку об ошибке и сбрасывает отметки об ошибках суммы и даты.
   function clearExpenseError() {
     error.textContent = '';
+    document.querySelector('#expense-feedback').append(error);
     amountInput.setAttribute('aria-invalid', 'false');
     dateInput.setAttribute('aria-invalid', 'false');
   }
@@ -781,7 +782,7 @@
     // Сортирует траты по дате и времени создания, от новых к старым.
     // Создаёт строку истории для каждой отсортированной траты.
     [...visible].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).forEach(item => {
-      const row = element('article', 'flex flex-wrap items-center gap-4 border-b border-outline-variant px-6 py-4 last:border-b-0 [@media(max-width:600px)]:gap-2 [@media(max-width:600px)]:px-4');
+      const row = element('article', 'flex flex-wrap items-center gap-2 border-b border-outline-variant p-4 last:border-b-0 sm:gap-4 sm:px-6');
       const [symbol, color] = categories[item.category];
       const icon = element('span', 'grid size-10 shrink-0 place-items-center rounded-md bg-surface-container text-title font-bold', symbol);
       icon.style.color = `var(--color-category-${color})`;
@@ -797,7 +798,7 @@
       date.dateTime = item.date;
       meta.append(element('div', 'wrap-anywhere text-body font-extrabold tabular-nums', `${money.format(item.cents / 100)} ₸`), date);
       row.append(icon, info, meta);
-      const actions = element('div', 'flex w-full flex-wrap justify-end gap-2');
+      const actions = element('div', 'grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end');
       const editButton = element('button', secondaryAction, 'Изменить');
       const deleteButton = element('button', deleteAction, 'Удалить');
       editButton.type = deleteButton.type = 'button';
@@ -879,12 +880,14 @@
     const [whole, fraction = ''] = raw.split('.');
     const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
     if (!/^\d+(\.\d{1,2})?$/.test(raw) || !Number.isSafeInteger(cents) || cents <= 0 || cents > 999999999999) {
+      document.querySelector('#amount-feedback').append(error);
       error.textContent = 'Введите сумму от 0,01 до 9 999 999 999,99, не более двух знаков после запятой.';
       amountInput.setAttribute('aria-invalid', 'true');
       amountInput.focus();
       return;
     }
     if (autopayEnabled.checked && cents % 100 !== 0) {
+      document.querySelector('#amount-feedback').append(error);
       error.textContent = 'Для автосписания введите сумму в целых тенге.';
       amountInput.setAttribute('aria-invalid', 'true');
       amountInput.focus();
