@@ -187,7 +187,7 @@
         </section>
 
         <section hidden class="min-w-0 rounded-lg border border-outline-variant bg-surface-container-lowest p-4 shadow-level-1 sm:p-6" aria-labelledby="form-heading">
-          <div class="mb-6 flex items-center gap-2"><span class="grid size-10 place-items-center rounded-md bg-primary-container text-headline text-on-primary-container" aria-hidden="true">+</span><h2 id="form-heading" tabindex="-1" class="focus-visible:outline-3 focus-visible:outline-primary m-0 text-title font-extrabold">Добавить трату</h2></div>
+          <div class="mb-6 flex scroll-mt-2 items-center gap-2"><span class="grid size-10 place-items-center rounded-md bg-primary-container text-headline text-on-primary-container" aria-hidden="true">+</span><h2 id="form-heading" tabindex="-1" class="focus-visible:outline-3 focus-visible:outline-primary m-0 text-title font-extrabold">Добавить трату</h2></div>
           <form id="expense-form" novalidate>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div class="min-w-0">
@@ -221,7 +221,7 @@
               </div>
               <div class="col-span-full min-w-0">
                 <label for="comment" class="mb-2 block text-label font-bold text-on-surface-variant">Комментарий <span class="ms-2 font-normal">необязательно</span></label>
-                <input id="comment" class="h-11 w-full min-w-0 rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:bg-surface-container disabled:text-on-surface-variant aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" name="comment" type="text" placeholder="Например, кофе по дороге на работу" maxlength="250" aria-describedby="comment-count" />
+                <input id="comment" class="max-[360px]:px-2 max-[360px]:placeholder:text-label h-11 w-full min-w-0 rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:bg-surface-container disabled:text-on-surface-variant aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" name="comment" type="text" placeholder="Например, кофе по дороге на работу" maxlength="250" aria-describedby="comment-count" />
                 <p id="comment-count" class="m-0 mt-2 text-right text-label text-on-surface-variant tabular-nums">0 / 250</p>
               </div>
               <div class="col-span-full min-w-0">
