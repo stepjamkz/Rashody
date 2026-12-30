@@ -1055,7 +1055,8 @@
     }
     const heading = document.getElementById(headingId);
     heading.focus({ preventScroll: true });
-    const scrollTarget = compact && window.matchMedia('(min-width: 64rem)').matches ? widgetGrid : heading;
+    const headingRow = headingId === 'budget-heading' ? heading.parentElement : heading;
+    const scrollTarget = compact && window.matchMedia('(min-width: 64rem)').matches ? widgetGrid : headingRow;
     scrollTarget.scrollIntoView({ block: 'start' });
   }
 
