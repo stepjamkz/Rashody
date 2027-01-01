@@ -74,6 +74,46 @@
         }
       }
 
+      html[data-theme="light"] {
+        color-scheme: light;
+        --color-surface: #F7F5F0;
+        --color-on-surface: #0B0B0F;
+        --color-on-surface-variant: #4B5563;
+        --color-surface-container: #FFFFFF;
+        --color-surface-container-lowest: #FFFFFF;
+        --color-outline: var(--color-on-surface);
+        --color-outline-variant: var(--color-outline);
+        --color-secondary-container: var(--color-surface);
+        --color-on-secondary-container: var(--color-on-surface);
+        --color-cyan: #00D2B8;
+        --color-category-transport: var(--color-cyan);
+        --color-on-primary-container: var(--color-cyan);
+        --color-error-container: #E11D48;
+        --color-on-error-container: #FFFFFF;
+        --color-error: #BE123C;
+        --color-success: #366400;
+        --shadow-level-1: 4px 4px 0 var(--color-outline);
+        --shadow-neon: 4px 4px 0 var(--color-primary);
+      }
+
+      html[data-theme="light"] .text-primary {
+        color: #BC0054;
+      }
+
+      html[data-theme="light"] :is(.shadow-level-1, .widget-tile, dialog, input:not([type="checkbox"]), select, textarea) {
+        border-width: 2px;
+        box-shadow: var(--shadow-level-1);
+      }
+
+      html[data-theme="light"] :is(.widget-tile:hover, .widget-tile:focus-visible, input:focus, select:focus, textarea:focus) {
+        box-shadow: var(--shadow-neon);
+      }
+
+      html[data-theme="light"] :is(.text-success, .action-status):not(:empty) {
+        background-color: var(--color-category-home);
+        color: var(--color-on-surface);
+      }
+
       @utility action-button {
         @apply min-h-11 min-w-11 cursor-pointer rounded-sm border px-4 py-2 text-label font-bold whitespace-nowrap;
         @apply focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary;
@@ -99,7 +139,10 @@
   <body>
     <main class="mx-auto max-w-[908px] px-7 py-6 wrap-anywhere [@media(max-width:600px)]:px-[18px] [@media(max-width:600px)]:pt-4 md:grid md:grid-cols-2 md:items-start md:gap-x-6 lg:max-w-[1208px] lg:grid-cols-3 min-[1400px]:pt-8">
       <header class="pb-6 [@media(max-width:600px)]:pb-5 md:col-span-full">
-        <h1 class="m-0 max-w-[720px] text-balance text-display [@media(max-width:600px)]:text-display-small motion-safe:animate-heading-appear">Ваши расходы <span class="text-primary">под вашим контролем</span></h1>
+        <div class="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
+          <h1 class="m-0 min-w-0 max-w-[720px] text-balance text-display [@media(max-width:600px)]:text-display-small motion-safe:animate-heading-appear">Ваши расходы <span class="text-primary">под вашим контролем</span></h1>
+          <button id="theme-toggle" type="button" class="action-button shrink-0 border-outline bg-surface-container text-on-surface enabled:hover:shadow-neon">Светлая тема</button>
+        </div>
         <p id="greeting" class="m-0 mt-4 text-title font-bold text-primary"></p>
         <p class="m-0 mt-2 text-body text-on-surface-variant"><strong class="font-semibold">Совет дня.</strong> <span id="daily-tip" aria-live="polite"></span></p>
         <button id="next-tip" class="action-button mt-2 border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container" type="button">Ещё совет</button>

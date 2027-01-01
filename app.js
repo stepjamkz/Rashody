@@ -46,6 +46,38 @@
   document.querySelector('#next-tip').addEventListener("click", showNextTip);
 
   const STORAGE_KEY = 'rashody.expenses.v1';
+  const THEME_KEY = 'rashody.theme.v1';
+  const root = document.querySelector('html');
+  const themeButton = document.querySelector('#theme-toggle');
+
+  // Читает выбор темы, оставляя тёмную при первом запуске или запрете хранения.
+  function readTheme() {
+    try {
+      return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  }
+
+  // Обновляет оформление и подпись следующего действия.
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    themeButton.textContent = theme === 'light' ? 'Тёмная тема' : 'Светлая тема';
+  }
+
+  // Переключает тему даже при недоступном хранилище.
+  function toggleTheme() {
+    const theme = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    applyTheme(theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Выбор действует до перезагрузки.
+    }
+  }
+
+  applyTheme(readTheme());
+  themeButton.addEventListener("click", toggleTheme);
   const categories = { 'Еда': ['♧', 'food'], 'Транспорт': ['↗', 'transport'], 'Дом': ['⌂', 'home'], 'Другое': ['◇', 'other'] };
   const form = document.querySelector('#expense-form');
   const amountInput = document.querySelector('#amount');
