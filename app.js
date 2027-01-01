@@ -332,7 +332,7 @@
     showWidget('form-heading');
     if (editing) {
       error.textContent = 'Сначала сохраните текущие правки или нажмите «Отмена».';
-      amountInput.focus();
+      amountInput.focus({ preventScroll: true });
       return;
     }
     let template;
@@ -360,7 +360,7 @@
     document.querySelector('#submit-expense').textContent = 'Сохранить';
     document.querySelector('#cancel-edit').hidden = false;
     clearExpenseError();
-    amountInput.focus();
+    amountInput.focus({ preventScroll: true });
   }
 
   // Сохраняет обновлённые траты и при необходимости шаблоны автосписаний.
@@ -1055,9 +1055,7 @@
     }
     const heading = document.getElementById(headingId);
     heading.focus({ preventScroll: true });
-    const headingRow = (headingId === 'budget-heading' || headingId === 'form-heading') ? heading.parentElement : heading;
-    const scrollTarget = compact && window.matchMedia('(min-width: 64rem)').matches ? widgetGrid : headingRow;
-    scrollTarget.scrollIntoView({ block: 'start' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   // Обрабатывает нажатие в любой части плитки.
