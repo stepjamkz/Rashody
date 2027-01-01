@@ -9,7 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
       @theme static {
-        --color-primary: #FF2A85;
+        --color-primary: #00D4B6;
         --color-on-primary: #0B0B0F;
         --color-primary-container: #0B0B0F;
         --color-on-primary-container: #00F5D4;
@@ -27,7 +27,7 @@
         --color-error-container: #FF3355;
         --color-on-error-container: #0B0B0F;
         --color-scrim: #000000;
-        --color-category-food: #FF2A85;
+        --color-category-food: #00D4B6;
         --color-category-transport: #00F5D4;
         --color-category-home: #B8FF00;
         --color-category-other: #FFE600;
@@ -96,8 +96,8 @@
         --shadow-neon: 4px 4px 0 var(--color-primary);
       }
 
-      html[data-theme="light"] .text-primary {
-        color: #BC0054;
+      html[data-theme="light"] .text-primary:is(.text-label, .action-button) {
+        color: #00A896;
       }
 
       html[data-theme="light"] :is(.shadow-level-1, .widget-tile, dialog, input:not([type="checkbox"]), select, textarea) {
@@ -105,7 +105,7 @@
         box-shadow: var(--shadow-level-1);
       }
 
-      html[data-theme="light"] :is(.widget-tile:hover, .widget-tile:focus-visible, input:focus, select:focus, textarea:focus) {
+      html[data-theme="light"] :is(.widget-tile:active, .widget-tile:hover, .widget-tile:focus-visible, input:focus, select:focus, textarea:focus) {
         box-shadow: var(--shadow-neon);
       }
 
@@ -123,13 +123,13 @@
 
       @utility widget-tile {
         @apply flex min-h-16 min-w-11 cursor-pointer items-center justify-center gap-4 rounded-lg border border-outline-variant bg-surface-container-lowest p-2 text-left text-title font-bold shadow-level-1 md:justify-start md:p-4;
-        @apply hover:border-cyan hover:shadow-neon focus-visible:shadow-neon active:bg-primary active:text-on-primary active:[&_span]:text-on-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary lg:flex-col lg:items-start lg:justify-center lg:p-6;
+        @apply hover:border-primary active:border-primary active:shadow-neon hover:shadow-neon focus-visible:shadow-neon active:bg-primary active:text-on-primary active:[&_span]:text-on-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary lg:flex-col lg:items-start lg:justify-center lg:p-6;
       }
 
       @utility period-button {
         @apply border-outline bg-surface-container text-on-surface;
         @apply enabled:hover:bg-secondary-container enabled:hover:text-on-secondary-container;
-        @apply aria-pressed:enabled:shadow-neon aria-pressed:enabled:border-primary aria-pressed:enabled:bg-primary aria-pressed:enabled:text-on-primary;
+        @apply aria-pressed:enabled:shadow-neon aria-pressed:enabled:border-primary aria-pressed:enabled:font-semibold aria-pressed:enabled:bg-primary aria-pressed:enabled:text-on-primary;
         @apply aria-pressed:enabled:hover:bg-primary aria-pressed:enabled:hover:text-on-primary;
       }
     </style>
@@ -290,7 +290,7 @@
               </div>
             </div>
             <div id="expense-feedback" class="mt-4"><p id="form-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-2" role="alert"></p></div>
-            <div class="flex flex-col-reverse justify-between gap-4 border-t border-outline-variant pt-4 sm:flex-row sm:items-center"><span class="text-label text-center text-on-surface-variant sm:text-left"><span class="me-2" aria-hidden="true">◈</span> Данные сохраняются в этом браузере</span><div class="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap"><button id="cancel-edit" class="action-button border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container" type="button" hidden>Отмена</button><button id="submit-expense" class="action-button border-transparent bg-primary text-on-primary enabled:shadow-neon enabled:hover:shadow-neon" type="submit">Добавить трату</button></div></div>
+            <div class="flex flex-col-reverse justify-between gap-4 border-t border-outline-variant pt-4 sm:flex-row sm:items-center"><span class="text-label text-center text-on-surface-variant sm:text-left"><span class="me-2" aria-hidden="true">◈</span> Данные сохраняются в этом браузере</span><div class="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap"><button id="cancel-edit" class="action-button border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container" type="button" hidden>Отмена</button><button id="submit-expense" class="action-button border-transparent bg-primary text-on-primary font-semibold enabled:shadow-neon enabled:hover:shadow-neon" type="submit">Добавить трату</button></div></div>
           </form>
         </section>
 
@@ -311,7 +311,7 @@
               </div>
             </div>
             <p id="cards-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-4" role="alert"></p>
-            <button class="action-button mt-4 border-transparent bg-primary text-on-primary enabled:shadow-neon enabled:hover:shadow-neon" type="submit">Сохранить карту</button>
+            <button class="action-button mt-4 border-transparent bg-primary text-on-primary font-semibold enabled:shadow-neon enabled:hover:shadow-neon" type="submit">Сохранить карту</button>
             <p id="cards-status" class="m-0 wrap-anywhere text-label text-success not-empty:mt-2" role="status"></p>
           </form>
           <ul id="cards-list" class="m-0 mt-4 list-none p-0 [&>li]:border-t [&>li]:border-outline-variant [&>li]:py-4 [&>li]:wrap-anywhere [&>li]:text-body [&>li]:whitespace-pre-wrap" aria-label="Сохранённые карты"></ul>
@@ -355,7 +355,7 @@
               <p id="feedback-message-count" class="m-0 mt-2 text-right text-label text-on-surface-variant tabular-nums">0 / 200</p>
               <p id="feedback-message-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-2" aria-live="polite"></p>
             </div>
-            <button class="action-button col-span-full justify-self-start border-transparent bg-primary text-on-primary enabled:shadow-neon enabled:hover:shadow-neon" type="submit">Отправить</button>
+            <button class="action-button col-span-full justify-self-start border-transparent bg-primary text-on-primary font-semibold enabled:shadow-neon enabled:hover:shadow-neon" type="submit">Отправить</button>
           </form>
           <p id="feedback-status" class="m-0 text-body text-success not-empty:mt-4" role="status"></p>
         </section>
