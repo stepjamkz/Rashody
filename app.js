@@ -158,10 +158,10 @@
       message.className = 'm-0 wrap-anywhere text-label text-error not-empty:mt-2';
       message.setAttribute('aria-live', 'polite');
       const status = document.createElement('p');
-      status.className = 'm-0 wrap-anywhere text-label text-primary not-empty:mt-2';
+      status.className = 'm-0 wrap-anywhere text-label text-success not-empty:mt-2';
       status.setAttribute('role', 'status');
       const button = document.createElement('button');
-      button.className = 'action-button mt-4 border-transparent bg-primary text-on-primary enabled:hover:bg-primary/90';
+      button.className = 'action-button mt-4 border-transparent bg-primary text-on-primary enabled:shadow-neon enabled:hover:shadow-neon';
       button.type = 'submit';
       button.textContent = 'Сохранить';
       field.append(label, input, message);

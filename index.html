@@ -1,36 +1,41 @@
 <!doctype html>
-<html lang="ru" class="bg-surface font-app text-on-surface scheme-light [font-synthesis:none]">
+<html lang="ru" class="bg-surface font-app text-on-surface scheme-dark selection:bg-primary selection:text-on-primary [font-synthesis:none]">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#fff8f9" />
+    <meta name="theme-color" content="#0B0B0F" />
     <title>Расходы — личный учёт</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
       @theme static {
-        --color-primary: #7c203a;
-        --color-on-primary: #ffffff;
-        --color-primary-container: #ffd9e1;
-        --color-on-primary-container: #400015;
-        --color-secondary-container: #f7dbe2;
-        --color-on-secondary-container: #2b151c;
-        --color-surface: #fff8f9;
-        --color-on-surface: #241a1d;
-        --color-surface-container-lowest: #ffffff;
-        --color-surface-container: #f8e9ed;
-        --color-on-surface-variant: #5b424a;
-        --color-outline: #80656e;
-        --color-outline-variant: #dcc1c9;
-        --color-error: #ba1a1a;
-        --color-on-error: #ffffff;
-        --color-error-container: #ffdad6;
-        --color-on-error-container: #410002;
+        --color-primary: #FF2A85;
+        --color-on-primary: #0B0B0F;
+        --color-primary-container: #0B0B0F;
+        --color-on-primary-container: #00F5D4;
+        --color-secondary-container: #2A2A3D;
+        --color-on-secondary-container: #F4F4F8;
+        --color-surface: #0B0B0F;
+        --color-on-surface: #F4F4F8;
+        --color-surface-container-lowest: #14141F;
+        --color-surface-container: #14141F;
+        --color-on-surface-variant: #9CA3AF;
+        --color-outline: #2A2A3D;
+        --color-outline-variant: #2A2A3D;
+        --color-error: #FF3355;
+        --color-on-error: #0B0B0F;
+        --color-error-container: #FF3355;
+        --color-on-error-container: #0B0B0F;
         --color-scrim: #000000;
-        --color-category-food: #7c203a;
-        --color-category-transport: #705515;
-        --color-category-home: #52538b;
-        --color-category-other: #316750;
+        --color-category-food: #FF2A85;
+        --color-category-transport: #00F5D4;
+        --color-category-home: #B8FF00;
+        --color-category-other: #FFE600;
+
+        --color-cyan: #00F5D4;
+        --color-success: #B8FF00;
+        --color-chart-track: #9D4EDD;
+        --shadow-neon: 4px 4px 0 #00F5D4;
 
         --font-app: Manrope, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         --text-display: 39px;
@@ -78,14 +83,14 @@
 
       @utility widget-tile {
         @apply flex min-h-16 min-w-11 cursor-pointer items-center justify-center gap-4 rounded-lg border border-outline-variant bg-surface-container-lowest p-2 text-left text-title font-bold shadow-level-1 md:justify-start md:p-4;
-        @apply hover:bg-surface-container focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary lg:flex-col lg:items-start lg:justify-center lg:p-6;
+        @apply hover:border-cyan hover:shadow-neon focus-visible:shadow-neon active:bg-primary active:text-on-primary active:[&_span]:text-on-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary lg:flex-col lg:items-start lg:justify-center lg:p-6;
       }
 
       @utility period-button {
         @apply border-outline bg-surface-container text-on-surface;
         @apply enabled:hover:bg-secondary-container enabled:hover:text-on-secondary-container;
-        @apply aria-pressed:enabled:border-primary aria-pressed:enabled:bg-primary aria-pressed:enabled:text-on-primary;
-        @apply aria-pressed:enabled:hover:bg-primary/90 aria-pressed:enabled:hover:text-on-primary;
+        @apply aria-pressed:enabled:shadow-neon aria-pressed:enabled:border-primary aria-pressed:enabled:bg-primary aria-pressed:enabled:text-on-primary;
+        @apply aria-pressed:enabled:hover:bg-primary aria-pressed:enabled:hover:text-on-primary;
       }
     </style>
     <script src="app.js" defer></script>
@@ -103,43 +108,43 @@
       <div id="widgets" class="col-span-full grid grid-cols-1 gap-6 lg:grid-cols-2 lg:data-compact:grid-cols-[4rem_minmax(0,1fr)]">
         <nav id="widget-grid" class="order-last grid grid-cols-3 auto-rows-fr gap-2 md:grid-cols-2 md:gap-4 lg:order-first lg:data-compact:grid-cols-1 lg:data-compact:self-start lg:data-compact:gap-2 lg:data-compact:[&_span]:hidden lg:data-compact:[&_button]:items-center lg:data-compact:[&_button]:p-2" aria-label="Разделы расходов">
           <button type="button" class="widget-tile" aria-label="Бюджет месяца" title="Бюджет месяца" aria-controls="budget-heading">
-            <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7m0 5h-5v4h5" /></svg>
+            <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7m0 5h-5v4h5" /></svg>
             <span class="hidden min-w-0 wrap-anywhere md:block">Бюджет месяца
               <span id="budget-summary" class="block mt-2 text-label font-normal text-on-surface-variant"></span>
             </span>
           </button>
           <button type="button" class="widget-tile" aria-label="Регулярные автосписания" title="Регулярные автосписания" aria-controls="autopay-heading">
-            <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h3" /></svg>
+            <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h3" /></svg>
             <span class="hidden min-w-0 wrap-anywhere md:block">Регулярные автосписания
               <span id="autopay-summary" class="block mt-2 text-label font-normal text-on-surface-variant"></span>
             </span>
           </button>
           <button type="button" class="widget-tile" aria-label="Добавить трату" title="Добавить трату" aria-controls="form-heading">
-            <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16" /></svg>
+            <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16" /></svg>
             <span class="hidden min-w-0 wrap-anywhere md:block">Добавить трату
               <span id="expense-summary" class="block mt-2 text-label font-normal text-on-surface-variant"></span>
             </span>
           </button>
           <button type="button" class="widget-tile" aria-label="Карты" title="Карты" aria-controls="cards-heading">
-            <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 10h20M6 15h4" /></svg>
+            <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 10h20M6 15h4" /></svg>
             <span class="hidden min-w-0 wrap-anywhere md:block">Карты
               <span id="cards-summary" class="block mt-2 text-label font-normal text-on-surface-variant"></span>
             </span>
           </button>
           <button type="button" class="widget-tile" aria-label="История трат" title="История трат" aria-controls="expenses-heading">
-            <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13" /></svg>
+            <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13" /></svg>
             <span class="hidden min-w-0 wrap-anywhere md:block">История трат
               <span id="history-summary" class="block mt-2 text-label font-normal text-on-surface-variant"></span>
             </span>
           </button>
           <button type="button" class="widget-tile" aria-label="Обратная связь" title="Обратная связь" aria-controls="feedback-heading">
-            <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 6l10 8 10-8" /></svg>
+            <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 6l10 8 10-8" /></svg>
             <span class="hidden min-w-0 wrap-anywhere md:block">Обратная связь
               <span class="block mt-2 text-label font-normal text-on-surface-variant">Написать сообщение</span>
             </span>
           </button>
           <button type="button" hidden class="widget-tile" aria-label="Расходы за текущий месяц" title="Расходы за текущий месяц" aria-controls="month-heading">
-            <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><circle cx="12" cy="12" r="8" /></svg>
+            <svg class="size-12 shrink-0 rounded-lg bg-primary-container p-2 text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><circle cx="12" cy="12" r="8" /></svg>
             <span class="hidden md:block">Расходы за текущий месяц</span>
           </button>
         </nav>
@@ -155,7 +160,7 @@
           </div>
           <div class="relative w-full max-w-[224px] place-self-center sm:max-w-[149px] md:max-w-[224px]">
             <svg id="category-chart-svg" class="block h-auto w-full" viewBox="0 0 240 240" role="img" aria-label="Расходы по категориям">
-              <circle class="stroke-outline-variant" cx="120" cy="120" r="96" fill="none" stroke-width="24" />
+              <circle class="stroke-chart-track" cx="120" cy="120" r="96" fill="none" stroke-width="24" />
               <g id="category-segments" transform="rotate(-90 120 120)"></g>
             </svg>
             <div class="absolute top-1/2 left-1/2 w-3/5 -translate-x-1/2 -translate-y-1/2 wrap-anywhere text-center"><span class="block text-label text-on-surface-variant">Всего за период</span><strong id="category-total" class="block text-title font-bold tabular-nums [@media(max-width:600px)]:text-body data-[long=true]:text-label">0 ₸</strong></div>
@@ -242,7 +247,7 @@
               </div>
             </div>
             <div id="expense-feedback" class="mt-4"><p id="form-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-2" role="alert"></p></div>
-            <div class="flex flex-col-reverse justify-between gap-4 border-t border-outline-variant pt-4 sm:flex-row sm:items-center"><span class="text-label text-center text-on-surface-variant sm:text-left"><span class="me-2" aria-hidden="true">◈</span> Данные сохраняются в этом браузере</span><div class="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap"><button id="cancel-edit" class="action-button border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container" type="button" hidden>Отмена</button><button id="submit-expense" class="action-button border-transparent bg-primary text-on-primary enabled:hover:bg-primary/90" type="submit">Добавить трату</button></div></div>
+            <div class="flex flex-col-reverse justify-between gap-4 border-t border-outline-variant pt-4 sm:flex-row sm:items-center"><span class="text-label text-center text-on-surface-variant sm:text-left"><span class="me-2" aria-hidden="true">◈</span> Данные сохраняются в этом браузере</span><div class="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap"><button id="cancel-edit" class="action-button border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container" type="button" hidden>Отмена</button><button id="submit-expense" class="action-button border-transparent bg-primary text-on-primary enabled:shadow-neon enabled:hover:shadow-neon" type="submit">Добавить трату</button></div></div>
           </form>
         </section>
 
@@ -263,8 +268,8 @@
               </div>
             </div>
             <p id="cards-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-4" role="alert"></p>
-            <button class="action-button mt-4 border-transparent bg-primary text-on-primary enabled:hover:bg-primary/90" type="submit">Сохранить карту</button>
-            <p id="cards-status" class="m-0 wrap-anywhere text-label text-primary not-empty:mt-2" role="status"></p>
+            <button class="action-button mt-4 border-transparent bg-primary text-on-primary enabled:shadow-neon enabled:hover:shadow-neon" type="submit">Сохранить карту</button>
+            <p id="cards-status" class="m-0 wrap-anywhere text-label text-success not-empty:mt-2" role="status"></p>
           </form>
           <ul id="cards-list" class="m-0 mt-4 list-none p-0 [&>li]:border-t [&>li]:border-outline-variant [&>li]:py-4 [&>li]:wrap-anywhere [&>li]:text-body [&>li]:whitespace-pre-wrap" aria-label="Сохранённые карты"></ul>
           <p id="cards-empty" class="m-0 mt-2 mb-4 text-label text-on-surface-variant">Сохранённых карт пока нет</p>
@@ -288,28 +293,28 @@
           <form id="feedback-form" class="mt-4 grid grid-cols-3 gap-4 [@media(max-width:600px)]:grid-cols-1" novalidate>
             <div class="min-w-0">
               <label for="feedback-name" class="mb-2 block text-label font-bold text-on-surface-variant">Имя</label>
-              <input id="feedback-name" class="min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" type="text" aria-describedby="feedback-name-error" />
+              <input id="feedback-name" class="min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" type="text" aria-describedby="feedback-name-error" />
               <p id="feedback-name-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-2" aria-live="polite"></p>
             </div>
             <div class="min-w-0">
               <label for="feedback-phone" class="mb-2 block text-label font-bold text-on-surface-variant">Номер телефона</label>
-              <input id="feedback-phone" class="min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" type="tel" aria-describedby="feedback-phone-error" />
+              <input id="feedback-phone" class="min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" type="tel" aria-describedby="feedback-phone-error" />
               <p id="feedback-phone-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-2" aria-live="polite"></p>
             </div>
             <div class="min-w-0">
               <label for="feedback-email" class="mb-2 block text-label font-bold text-on-surface-variant">E-mail</label>
-              <input id="feedback-email" class="min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" type="email" aria-describedby="feedback-email-error" />
+              <input id="feedback-email" class="min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-4 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" type="email" aria-describedby="feedback-email-error" />
               <p id="feedback-email-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-2" aria-live="polite"></p>
             </div>
             <div class="col-span-full min-w-0">
               <label for="feedback-message" class="mb-2 block text-label font-bold text-on-surface-variant">Сообщение</label>
-              <textarea id="feedback-message" class="min-h-11 w-full resize-y rounded-sm border border-outline bg-surface-container-lowest px-4 py-2 text-body text-on-surface focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" rows="4" maxlength="200" aria-describedby="feedback-message-error feedback-message-count"></textarea>
+              <textarea id="feedback-message" class="min-h-11 w-full resize-y rounded-sm border border-outline bg-surface-container-lowest px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary aria-invalid:border-error aria-invalid:focus:border-error aria-invalid:focus:outline-error" rows="4" maxlength="200" aria-describedby="feedback-message-error feedback-message-count"></textarea>
               <p id="feedback-message-count" class="m-0 mt-2 text-right text-label text-on-surface-variant tabular-nums">0 / 200</p>
               <p id="feedback-message-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-2" aria-live="polite"></p>
             </div>
-            <button class="action-button col-span-full justify-self-start border-transparent bg-primary text-on-primary enabled:hover:bg-primary/90" type="submit">Отправить</button>
+            <button class="action-button col-span-full justify-self-start border-transparent bg-primary text-on-primary enabled:shadow-neon enabled:hover:shadow-neon" type="submit">Отправить</button>
           </form>
-          <p id="feedback-status" class="m-0 text-body text-primary not-empty:mt-4" role="status"></p>
+          <p id="feedback-status" class="m-0 text-body text-success not-empty:mt-4" role="status"></p>
         </section>
       </div>
       <p id="status" class="action-status col-span-full" role="status" aria-live="polite"></p>
@@ -320,14 +325,14 @@
       <p id="delete-details" class="m-0 mt-4 wrap-anywhere text-body"></p>
       <p id="delete-warning" class="m-0 mt-4 wrap-anywhere text-body text-on-surface-variant">Удаление нельзя отменить.</p>
       <p id="delete-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-4" role="alert"></p>
-      <div class="mt-4 flex flex-wrap justify-end gap-2"><button id="cancel-delete" class="action-button border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container" type="button" autofocus>Отмена</button><button id="confirm-delete" class="action-button border-transparent bg-error text-on-error enabled:hover:bg-error/90" type="button">Удалить</button></div>
+      <div class="mt-4 flex flex-wrap justify-end gap-2"><button id="cancel-delete" class="action-button border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container" type="button" autofocus>Отмена</button><button id="confirm-delete" class="action-button border-transparent bg-error text-on-error enabled:hover:bg-error" type="button">Удалить</button></div>
     </dialog>
     <dialog id="delete-template-dialog" class="m-auto max-h-[calc(100%-32px)] w-[min(420px,calc(100%-32px))] overflow-auto rounded-xl border border-outline-variant bg-surface-container p-4 text-on-surface sm:p-6 shadow-level-3 backdrop:bg-scrim/32" aria-labelledby="delete-template-title" aria-describedby="delete-template-details delete-template-warning">
       <h2 id="delete-template-title" class="m-0 text-title font-extrabold">Удалить шаблон?</h2>
       <p id="delete-template-details" class="m-0 mt-4 wrap-anywhere text-body"></p>
       <p id="delete-template-warning" class="m-0 mt-4 wrap-anywhere text-body text-on-surface-variant">Будущие автосписания прекратятся. Уже созданные траты останутся в истории. Удаление шаблона нельзя отменить.</p>
       <p id="delete-template-error" class="m-0 wrap-anywhere text-label text-error not-empty:mt-4" role="alert"></p>
-      <div class="mt-4 flex flex-wrap justify-end gap-2"><button id="cancel-delete-template" class="action-button border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container" type="button" autofocus>Отмена</button><button id="confirm-delete-template" class="action-button border-transparent bg-error text-on-error enabled:hover:bg-error/90" type="button">Удалить</button></div>
+      <div class="mt-4 flex flex-wrap justify-end gap-2"><button id="cancel-delete-template" class="action-button border-outline bg-surface-container-lowest text-primary enabled:hover:bg-secondary-container" type="button" autofocus>Отмена</button><button id="confirm-delete-template" class="action-button border-transparent bg-error text-on-error enabled:hover:bg-error" type="button">Удалить</button></div>
     </dialog>
   </body>
 </html>
